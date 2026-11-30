@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="bordo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelime Kartları</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap');
+
+/* ---------- temalar ----------
+   Beş tema aynı değişken setini kullanır. Her temanın kendi seviye işareti stili (data-mark) vardır. */
+:root, [data-theme="bordo"]{
+  --bg:#1a0710;--surface:rgba(255,255,255,.04);--surface2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09);--text:#fbe9ee;--muted:#d6a0b0;
+  --accent:#A83D5A;--accent2:#D98A9B;--onacc:#fff;--ok:#6ee7a0;--bad:#ff6b8a;
+  --f1:#7A1F3D;--f2:#4A1020;--f3:#240A12;
+  --b1:#A83D5A;--b2:#7A1F3D;--b3:#4A3A40;
+  --glow:rgba(168,61,90,.5);
+  --en-bg:#4A1020;--tr-bg:#7A1F3D;--cut:#D98A9B;--markbg:#240A12;--marktx:#F4B6C6;
+  --tint:rgba(20,4,10,.4);
+}
+[data-theme="mor"]{
+  --bg:#241424;--surface:rgba(255,255,255,.04);--surface2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09);--text:#F2E4F3;--muted:#c2a3c4;
+  --accent:#A56B9F;--accent2:#D2A7C8;--onacc:#fff;--ok:#86efac;--bad:#fb7185;
+  --f1:#7D4A78;--f2:#563054;--f3:#2E1A2E;
+  --b1:#A56B9F;--b2:#7D4A78;--b3:#563054;
+  --glow:rgba(165,107,159,.5);
+  --en-bg:#563054;--tr-bg:#7D4A78;--cut:#D2A7C8;--markbg:#2E1A2E;--marktx:#F2E4F3;
+  --tint:rgba(30,12,30,.4);
+}
+[data-theme="turkuaz"]{
+  --bg:#E8FFF5;--surface:rgba(13,110,93,.05);--surface2:rgba(13,110,93,.10);
+  --line:rgba(13,110,93,.16);--text:#0D3B33;--muted:#3d7a6c;
+  --accent:#14A085;--accent2:#2EC7A4;--onacc:#fff;--ok:#0f9d6b;--bad:#e5484d;
+  --f1:#14A085;--f2:#0D6E5D;--f3:#0D3B33;
+  --b1:#2EC7A4;--b2:#14A085;--b3:#0D6E5D;
+  --glow:rgba(20,160,133,.4);
+  --en-bg:#14A085;--tr-bg:#0D6E5D;--cut:#E8FFF5;--markbg:#E8FFF5;--marktx:#0D3B33;
+  --tint:rgba(232,255,245,.45);
+}
+[data-theme="gri"]{
+  --bg:#0b0b0b;--surface:rgba(255,255,255,.035);--surface2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09);--text:#f5f5f5;--muted:#9a9a9a;
+  --accent:#d9d9d9;--accent2:#ffffff;--onacc:#0b0b0b;--ok:#4ade80;--bad:#f87171;
+  --f1:#333333;--f2:#1a1a1a;--f3:#0b0b0b;
+  --b1:#6B6B6B;--b2:#333333;--b3:#1a1a1a;
+  --glow:rgba(217,217,217,.3);
+  --en-bg:#333333;--tr-bg:#6B6B6B;--cut:#FFFFFF;--markbg:#0b0b0b;--marktx:#ffffff;
+  --tint:rgba(0,0,0,.45);
+}
+[data-theme="altin"]{
+  --bg:#1a1200;--surface:rgba(255,220,140,.05);--surface2:rgba(255,220,140,.09);
+  --line:rgba(255,220,140,.14);--text:#FFF3C2;--muted:#d4b970;
+  --accent:#F5D76A;--accent2:#B78400;--onacc:#1a1200;--ok:#86efac;--bad:#fb7185;
+  --f1:#B78400;--f2:#7A5200;--f3:#2B1D00;
+  --b1:#7A5200;--b2:#4A3200;--b3:#2B1D00;
+  --glow:rgba(245,215,106,.45);
+  --en-bg:#7A5200;--tr-bg:#B78400;--cut:#FFF3C2;--markbg:#1a1200;--marktx:#F5D76A;
+  --tint:rgba(26,18,0,.45);
+}
+
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+html,body{height:100%;margin:0}
+body{
+  --edge:color-mix(in srgb,var(--text) 70%,transparent);
+  background:
+    radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),
+    radial-gradient(700px 500px at -10% 110%,color-mix(in srgb,var(--accent2) 12%,transparent),transparent 60%),
+    var(--bg);
+  color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;
+}
+button{font-family:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:999px;border:2px solid transparent;background-clip:padding-box;opacity:.7}
+::-webkit-scrollbar-thumb:hover{opacity:1}
+::-webkit-scrollbar-corner{background:transparent}
+.app{display:grid;grid-template-columns:270px 1fr;height:100vh}
+
+/* ---------- sol menü ---------- */
+aside{
+  background:color-mix(in srgb,var(--bg) 88%,#000);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:20px 18px 16px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:0}
+.logo{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px var(--glow);
+}
+.brand .x{display:none;margin-left:auto;background:var(--surface2);border:0;color:var(--text);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:14px}
+.nav{flex:1;overflow:auto;padding:6px 12px}
+.nav-section{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin:20px 10px 8px;cursor:pointer;user-select:none;transition:color .2s}
+.nav-section:hover{color:var(--text)}
+.nav-group[hidden]{display:none}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.pbtn{
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 10px;border-radius:14px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;font-size:14px;cursor:pointer;
+  transition:transform .2s,background .2s,box-shadow .2s,border-color .2s;
+}
+.pbtn:hover{transform:translateY(-2px);background:var(--surface2)}
+.pbtn.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:var(--onacc);box-shadow:0 10px 24px -10px var(--glow)}
+
+/* açılır kutular (seviyeler) */
+.cat{position:relative;margin:10px 4px 0;border-radius:14px;border:0;background:var(--surface);overflow:hidden;transition:background .25s}
+.cat:hover{background:var(--surface2)}
+.cat.open{background:var(--surface2)}
+.cat-head{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:none;border:0;color:var(--text);font-weight:700;font-size:14px;cursor:pointer;text-align:left;transition:filter .25s,opacity .25s}
+.cat.open .cat-head{filter:blur(5px);opacity:.45}
+.cat-head .count{margin-left:auto;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.subs{
+  position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center;padding:6px 8px;
+  background:var(--tint);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.cat.open .subs{opacity:1;pointer-events:auto}
+.sub{
+  padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);
+  font-weight:700;font-size:12.5px;cursor:pointer;transition:transform .15s,border-color .2s,background .2s;
+}
+.sub:hover{transform:translateY(-1px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-bottom:4px;border-radius:14px;
+  cursor:pointer;color:var(--text);background:none;border:0;text-align:left;font-weight:600;font-size:14.5px;
+  transition:background .2s,transform .2s;
+}
+.nav-item:hover{background:var(--surface2);transform:translateX(4px)}
+.nav-item.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--onacc)}
+.nav-item .icon{width:22px;text-align:center}
+.nav-item .count{margin-left:auto;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.nav-item .del{margin-left:4px;opacity:.5;font-size:12px;padding:3px 7px;border-radius:8px;background:none;border:0;color:inherit;cursor:pointer}
+.nav-item .del:hover{opacity:1;background:rgba(127,127,127,.2)}
+
+.side-actions{padding:14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ---------- genel butonlar ---------- */
+.btn{
+  background:var(--surface2);color:var(--text);border:1px solid var(--line);padding:10px 12px;border-radius:13px;
+  cursor:pointer;font-weight:600;font-size:14px;transition:transform .15s,border-color .2s,background .2s,box-shadow .2s;
+}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:var(--onacc);box-shadow:0 10px 24px -10px var(--glow)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.link{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;padding:8px}
+.link:hover{color:var(--bad)}
+
+
+/* ---------- üst çubuk ---------- */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;gap:12px;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#menuBtn{display:none}
+.search{flex:1;position:relative;min-width:0}
+.search input{
+  width:100%;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);font:inherit;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.search::before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:20px}
+.content{flex:1;overflow:auto;padding:24px 22px;min-height:0}
+
+/* ---------- başlıklar / animasyon ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fade{animation:rise .4s cubic-bezier(.2,.8,.2,1) backwards}
+.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.toolbar h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* ---------- kelime kutuları (köşegen kart) ----------
+   Sol üst üçgen İngilizce, sağ alt üçgen Türkçe. Köşegen ince bir çizgidir, seviye işareti onun üstünde durur. */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.tile{
+  position:relative;height:150px;border-radius:18px;overflow:hidden;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--cut) 45%,transparent);
+  background:
+    linear-gradient(to bottom right,transparent calc(50% - 1px),var(--cut) calc(50% - 1px),var(--cut) calc(50% + 1px),transparent calc(50% + 1px)),
+    linear-gradient(to bottom right,var(--en-bg) 50%,var(--tr-bg) 50%);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s;
+  animation:rise .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 35ms);
+}
+.tile:hover{transform:translateY(-4px);filter:drop-shadow(0 18px 18px rgba(0,0,0,.35))}
+.tile.picked{filter:drop-shadow(0 0 12px var(--glow))}
+.en-side{position:absolute;left:16px;top:14px;max-width:58%;color:#fff;z-index:1}
+.en{font-size:20px;font-weight:800;letter-spacing:-.015em;line-height:1.15;overflow-wrap:anywhere}
+.fold{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.78);margin-top:6px;letter-spacing:.08em;text-transform:uppercase}
+.tr-side{position:absolute;right:16px;bottom:14px;max-width:58%;text-align:right;color:#fff;font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;z-index:1}
+.tile .sel{position:absolute;top:12px;right:12px;width:18px;height:18px;accent-color:var(--accent);cursor:pointer;z-index:3}
+.mark{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--tilt,-45deg));z-index:2;
+  background:var(--markbg);color:var(--marktx);border:1px solid var(--cut);border-radius:999px;
+  padding:5px 12px;min-width:40px;text-align:center;font-weight:800;font-size:16px;line-height:1;white-space:nowrap;
+  box-shadow:0 8px 18px -8px rgba(0,0,0,.6);pointer-events:none;
+}
+/* seviye işareti stilleri: her tema kendi stilini kullanır */
+body[data-mark="roman"] .mark{font-family:Georgia,"Times New Roman",serif;font-style:italic;letter-spacing:.06em;font-size:17px}
+body[data-mark="num"] .mark{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:19px;letter-spacing:.02em}
+body[data-mark="star"] .mark{font-size:11px;letter-spacing:2px;padding:6px 12px}
+/* kelime listesindeki işaretler daha büyük (sadece liste) */
+body[data-mark] .list .mark{font-size:22px;padding:8px 16px}
+body[data-mark="num"] .list .mark{font-size:24px}
+body[data-mark="star"] .list .mark{font-size:15px;letter-spacing:3px;padding:8px 16px}
+/* kartın üst kenarındaki seviye işareti */
+.card-mark{top:0;z-index:4;transform:translate(-50%,-50%)}
+/* kaydırma penceresindeki seviye işareti (yazı yerine) */
+.overlay .mark{position:static;transform:none;font-size:34px;padding:12px 24px;box-shadow:none;pointer-events:none}
+body[data-mark="star"] .overlay .mark{font-size:26px;letter-spacing:4px}
+.ov-txt{font-size:20px;font-weight:800;letter-spacing:.02em;color:#fff;text-shadow:0 4px 14px rgba(0,0,0,.4)}
+
+.empty{color:var(--muted);text-align:center;padding:48px 16px;border:1px dashed var(--line);border-radius:18px}
+.selectbar{position:sticky;bottom:0;z-index:20;margin-top:18px;background:color-mix(in srgb,var(--bg) 97%,var(--text) 3%);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 -10px 30px -10px rgba(0,0,0,.3)}
+select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;outline:none}
+
+/* ---------- karşılama ---------- */
+.home{text-align:center;margin-top:9vh;display:flex;flex-direction:column;align-items:center}
+.home .hero{font-size:54px;margin-bottom:14px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.home h2{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.home p{color:var(--muted);margin:0 0 26px;max-width:420px;line-height:1.5}
+.home .card-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- kart ---------- */
+.card-wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
+.card-wrap .toolbar{width:min(340px,86vw);margin:0}
+.progress{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.02em}
+.stage{position:relative;width:min(340px,86vw);aspect-ratio:3/4;perspective:1400px}
+.swipe{
+  position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform;
+}
+.swipe.dragging{transition:none;cursor:grabbing}
+.swipe.enter{animation:enter .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes enter{from{opacity:0;transform:translateY(28px) scale(.92)}to{opacity:1;transform:none}}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.flip.flipped{transform:rotateY(180deg)}
+.face{
+  --edge:rgba(255,255,255,.8);
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#fff;
+  border-radius:28px;display:flex;flex-direction:column;align-items:stretch;padding:24px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 40px 70px -30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.face::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 65%);top:-110px;right:-110px;pointer-events:none}
+.face.front{background:linear-gradient(165deg,var(--f1) 0%,var(--f2) 55%,var(--f3) 100%)}
+.face.back{transform:rotateY(180deg);background:linear-gradient(165deg,var(--b1) 0%,var(--b2) 55%,var(--b3) 100%)}
+.tops{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tagline{
+  font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.9);padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.14);
+}
+.lvl{font-size:11px;font-weight:800;letter-spacing:.06em;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;white-space:nowrap;border:1px solid rgba(255,255,255,.2)}
+.word{flex:1;display:grid;place-items:center;text-align:center;font-size:clamp(30px,8vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere;padding:12px;text-shadow:0 6px 20px rgba(0,0,0,.35)}
+.foot{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.act{
+  padding:13px 18px;border-radius:999px;cursor:pointer;
+  font-weight:800;font-size:14.5px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  transition:transform .15s,background .2s,box-shadow .2s;
+}
+.act:hover{transform:translateY(-2px);background:rgba(255,255,255,.2)}
+.act:active{transform:scale(.97)}
+.overlay{
+  position:absolute;inset:0;z-index:5;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:14px;
+  background:rgba(10,8,12,.6);color:#fff;
+  font-weight:800;font-size:clamp(20px,5.5vw,28px);letter-spacing:.04em;text-align:center;padding:20px;
+  opacity:0;pointer-events:none;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.keys{font-size:13px;color:var(--muted);text-align:center;line-height:1.6}
+.keys kbd{font-family:inherit;font-weight:700;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+/* ---------- diyaloglar ---------- */
+dialog{background:color-mix(in srgb,var(--bg) 88%,#fff 4%);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:26px;width:min(440px,92vw);max-height:88vh;overflow:auto;box-shadow:0 40px 80px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(3,4,8,.55);backdrop-filter:blur(4px)}
+dialog[open]{animation:rise .3s cubic-bezier(.2,.8,.2,1) both}
+dialog form{display:grid;gap:14px}
+dialog h3{margin:0;font-size:20px;font-weight:800}
+dialog p,dialog li{color:var(--muted);line-height:1.55;font-size:14px}
+dialog ul{padding-left:18px;margin:0;display:grid;gap:8px}
+dialog b{color:var(--text)}
+dialog label{display:grid;gap:7px;font-size:13px;font-weight:600;color:var(--muted)}
+dialog input,dialog select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;outline:none}
+dialog input:focus,dialog select:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;cursor:pointer;text-align:left;transition:transform .2s,border-color .2s}
+.opt:hover{transform:translateY(-2px);border-color:var(--accent)}
+.flag{width:20px;height:14px;border-radius:3px;overflow:hidden;vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1px rgba(127,127,127,.35);display:inline-block;flex:none}
+.flag svg{display:block;width:100%;height:100%}
+.lang-title{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0}
+.lang-title .flag{margin-left:0}
+.opt .sw{width:34px;height:34px;border-radius:12px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.3)}
+.opt small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+.help-h{font-size:13px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-top:6px}
+
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.seg{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;flex-wrap:wrap}
+.seg-btn{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px}
+.seg-btn.active{background:var(--accent);color:var(--onacc,#fff)}
+.x-btn{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);cursor:pointer;font-size:14px}
+.x-btn:hover{border-color:var(--accent)}
+
+/* ---------- mobil ---------- */
+.scrim{display:none}
+@media (max-width:768px){
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;top:0;bottom:0;left:0;width:min(290px,84vw);z-index:20;transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:none}
+  aside.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.4)}
+  .brand .x{display:block}
+  .scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(3,4,8,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  #menuBtn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;font-size:18px}
+  .topbar{padding:12px 14px}
+  .content{padding:18px 14px}
+  .toolbar{flex-direction:column;text-align:center}
+  .toolbar h2{width:100%}
+  .tools{justify-content:center;width:100%}
+  .home .hero{font-size:44px}
+  .list{grid-template-columns:1fr 1fr;gap:10px}
+  .tile{height:132px}
+  .en{font-size:17px}
+  .face{padding:20px}
+}
+</style>
+</head>
+<body data-theme="bordo" data-mark="roman">
+<div class="app">
+  <aside id="side">
+    <div class="brand">
+      <span class="logo">🃏</span>
+      <div><span>Kelime Kartları</span><small id="langLabel"></small></div>
+      <button class="x" id="closeSide" aria-label="Menüyü kapat">✕</button>
+    </div>
+    <div class="nav" id="nav"></div>
+    <div class="side-actions">
+      <div class="row2">
+        <button class="btn primary" id="addWordBtn">+ Kelime ekle</button>
+        <button class="btn" id="addFolderBtn">+ Klasör oluştur</button>
+      </div>
+      <div class="row2">
+        <button class="btn" id="themeBtn">🎨 Tema</button>
+        <button class="btn" id="langBtn">🌍 Diller</button>
+      </div>
+      <div class="row2">
+        <button class="btn" id="helpBtn">❔ Nasıl kullanılır</button>
+        <button class="btn" id="accountBtn">🔐 Google ile giriş</button>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main>
+    <div class="topbar">
+      <button class="btn" id="menuBtn" aria-label="Menü">☰</button>
+      <div class="search" id="searchWrap"><input id="search" type="search" placeholder="Kelime ara..." autocomplete="off"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<!-- kelime ekle / düzenle -->
+<dialog id="wordDlg">
+  <form method="dialog" id="wordForm">
+    <h3 id="wordTitle">Yeni kelime</h3>
+    <input type="hidden" name="wid">
+    <label><span id="frontTxt">Ön yüz</span><input name="front" required autocomplete="off"></label>
+    <label><span id="backTxt">Arka yüz</span><input name="back" required autocomplete="off"></label>
+    <label>Klasör<select name="folder" id="wordFolder"></select></label>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-cancel>İptal</button>
+      <button type="submit" class="btn primary" value="ok">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- klasör -->
+<dialog id="folderDlg">
+  <form method="dialog" id="folderForm">
+    <h3>Yeni klasör</h3>
+    <label>Klasör adı<input name="fname" required autocomplete="off"></label>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-cancel>İptal</button>
+      <button type="submit" class="btn primary" value="ok">Oluştur</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- diller -->
+<dialog id="langDlg">
+  <h3>Diller</h3>
+  <p>Her dilin kendi kelime sayfası vardır. Birini seçince o dilin kelimeleri açılır.</p>
+  <div id="langList" style="display:grid;gap:10px"></div>
+  <div class="dlg-actions">
+    <button type="button" class="btn" data-cancel>Kapat</button>
+    <button type="button" class="btn primary" id="newLangBtn">+ Yeni dil ekle</button>
+  </div>
+</dialog>
+
+<!-- yeni dil -->
+<dialog id="newLangDlg">
+  <form method="dialog" id="newLangForm">
+    <h3>Yeni dil ekle</h3>
+    <label>Öğrenmek istediğin dil<select name="target" id="targetSel"></select></label>
+    <label>Arka yüz dili<select name="back" id="backSel"></select></label>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-cancel>İptal</button>
+      <button type="submit" class="btn primary" value="ok">Ekle</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- tema -->
+<dialog id="themeDlg">
+  <div class="dlg-head">
+    <div class="seg" role="tablist">
+      <button type="button" class="seg-btn active" data-tab="theme">Tema</button>
+      <button type="button" class="seg-btn" data-tab="mark">Seviye işaretleri</button>
+    </div>
+    <button type="button" class="x-btn" data-cancel aria-label="Kapat">✕</button>
+  </div>
+  <div id="pane-theme">
+    <p>Seçtiğin tema bu tarayıcıda hatırlanır.</p>
+    <div id="themeList" style="display:grid;gap:10px"></div>
+  </div>
+  <div id="pane-mark" hidden>
+    <p>Kelime listesinde, kartın üstünde ve kaydırma penceresinde görünür.</p>
+    <div id="markList" style="display:grid;gap:10px"></div>
+  </div>
+</dialog>
+
+<!-- nasıl kullanılır -->
+<dialog id="helpDlg">
+  <h3>Nasıl kullanılır?</h3>
+  <div class="help-h">Kelime ekleme</div>
+  <ul>
+    <li>Sol alttaki <b>+ Kelime ekle</b> ile kelime ekle. Ön yüz öğrendiğin dilde, arka yüz ana dilinde olur.</li>
+    <li><b>+ Klasör oluştur</b> ile kelimelerini gruplayabilirsin. Örneğin "Fiiller" ya da "Zarflar".</li>
+  </ul>
+  <div class="help-h">Kartlarla çalışma</div>
+  <ul>
+    <li>Kartı sağa kaydır ya da <b>→</b> tuşuna bas: <b>seviye yükselt</b>, kelime bir üst seviyeye çıkar.</li>
+    <li>Kartı sola kaydır ya da <b>←</b> tuşuna bas: <b>seviye düşür</b>, kelime bir alt seviyeye iner.</li>
+    <li>Kartı çevirmek için karta dokun ya da <b>↑</b> / <b>Boşluk</b> tuşuna bas.</li>
+  </ul>
+  <div class="help-h">Seviyeler</div>
+  <ul>
+    <li><b>Yeni:</b> istediğin kadar bakabilirsin.</li>
+    <li><b>Seviye 1:</b> günde 4 kez. <b>Seviye 2:</b> günde 2 kez. <b>Seviye 3:</b> günde 1 kez.</li>
+    <li><b>Öğrendiklerim:</b> haftada 1 kez.</li>
+    <li>Seviye işareti Tema penceresinden Romen, Sayı ya da Yıldız olarak seçilir. Yeni en düşük, Öğrendiklerim en yüksek seviyedir.</li>
+    <li>Klasördeki kelimeler klasörde kalır ve seviyelerde de görünür.</li>
+  </ul>
+  <div class="help-h">Düzenleme</div>
+  <ul>
+    <li>Kelime listesinde <b>✎ Düzenle</b> ile kelimeleri klasöre taşıyabilir, silebilir ya da değiştirebilirsin.</li>
+  </ul>
+  <div class="help-h">Diller ve temalar</div>
+  <ul>
+    <li><b>🌍 Diller</b> ile yeni bir dil ekleyebilirsin. Her dilin kelimeleri ayrı tutulur.</li>
+    <li><b>🎨 Tema</b> ile görünümü değiştirebilirsin.</li>
+  </ul>
+  <div class="dlg-actions"><button type="button" class="btn primary" data-cancel>Tamam</button></div>
+</dialog>
+
+<script>
+const KEY = "ingilizce-kelime-kartlari-v1";
+// Dünyada en çok öğrenilen diller (Türkçe arka yüz için)
+const LANGS = [
+  { code: "en", name: "İngilizce", flag: "🇬🇧" },
+  { code: "es", name: "İspanyolca", flag: "🇪🇸" },
+  { code: "fr", name: "Fransızca", flag: "🇫🇷" },
+  { code: "de", name: "Almanca", flag: "🇩🇪" },
+  { code: "it", name: "İtalyanca", flag: "🇮🇹" },
+  { code: "zh", name: "Çince", flag: "🇨🇳" },
+  { code: "ja", name: "Japonca", flag: "🇯🇵" },
+  { code: "ko", name: "Korece", flag: "🇰🇷" },
+  { code: "ru", name: "Rusça", flag: "🇷🇺" },
+  { code: "ar", name: "Arapça", flag: "🇸🇦" },
+  { code: "pt", name: "Portekizce", flag: "🇵🇹" },
+  { code: "hi", name: "Hintçe", flag: "🇮🇳" },
+  { code: "nl", name: "Hollandaca", flag: "🇳🇱" },
+  { code: "sv", name: "İsveççe", flag: "🇸🇪" },
+  { code: "no", name: "Norveççe", flag: "🇳🇴" },
+  { code: "da", name: "Danca", flag: "🇩🇰" },
+  { code: "pl", name: "Lehçe", flag: "🇵🇱" },
+  { code: "uk", name: "Ukraynaca", flag: "🇺🇦" },
+  { code: "el", name: "Yunanca", flag: "🇬🇷" },
+  { code: "he", name: "İbranice", flag: "🇮🇱" },
+  { code: "fa", name: "Farsça", flag: "🇮🇷" },
+  { code: "vi", name: "Vietnamca", flag: "🇻🇳" },
+  { code: "th", name: "Tayca", flag: "🇹🇭" },
+  { code: "id", name: "Endonezce", flag: "🇮🇩" },
+  { code: "az", name: "Azerice", flag: "🇦🇿" },
+  { code: "tr", name: "Türkçe", flag: "🇹🇷" }
+];
+const SEED = [
+  ["abandon","terk etmek"],["achieve","başarmak"],["benefit","fayda"],["curious","meraklı"],
+  ["deadline","son teslim tarihi"],["efficient","verimli"],["frequent","sık"],["generous","cömert"],
+  ["hesitate","tereddüt etmek"],["improve","geliştirmek"],["journey","yolculuk"],["knowledge","bilgi"],
+  ["labor","emek"],["magnificent","muhteşem"],["neglect","ihmal etmek"],["obvious","açık, bariz"],
+  ["precise","kesin, tam"],["reluctant","isteksiz"],["sufficient","yeterli"],["vivid","canlı, parlak"]
+];
+
+// Seviyeler. Doğru bilinince bir üst seviyeye, yanlış bilinince bir alt seviyeye geçilir.
+const BOXES = [
+  { name: "Yeni" },
+  { name: "Seviye 1" },
+  { name: "Seviye 2" },
+  { name: "Seviye 3" },
+  { name: "Öğrendiklerim" }
+];
+const MAX_BOX = BOXES.length - 1;
+const up = box => Math.min(MAX_BOX, box + 1);
+const down = box => Math.max(0, box - 1);
+
+// Beş tema. Her tema kendi seviye işareti stilini kullanır: roman, num (sayı), star (yıldız).
+const THEMES = [
+  { id: "bordo",   name: "Bordo",   desc: "Romen rakamlı seviye işareti.",          mark: "roman", sw: "linear-gradient(135deg,#240A12,#A83D5A,#D98A9B)" },
+  { id: "mor",     name: "Mor",     desc: "Normal sayı, farklı yazı tipiyle.",       mark: "num",   sw: "linear-gradient(135deg,#2E1A2E,#A56B9F,#F2E4F3)" },
+  { id: "turkuaz", name: "Turkuaz", desc: "Yıldız sayısıyla seviye işareti.",        mark: "star",  sw: "linear-gradient(135deg,#0D6E5D,#2EC7A4,#E8FFF5)" },
+  { id: "gri",     name: "Gri",     desc: "Romen rakamlı seviye işareti.",           mark: "roman", sw: "linear-gradient(135deg,#0B0B0B,#6B6B6B,#FFFFFF)" },
+  { id: "altin",   name: "Altın",   desc: "Yıldız sayısıyla seviye işareti.",        mark: "star",  sw: "linear-gradient(135deg,#2B1D00,#B78400,#FFF3C2)" }
+];
+// Önceki sürümlerdeki tema adları yeni karşılıklarına çevrilir
+const THEME_ALIAS = { classic: "bordo", navy: "bordo", graphite: "gri", forest: "turkuaz", ocean: "turkuaz", premium: "mor", sunset: "bordo", gold: "altin" };
+const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
+
+let data = { langs: [], words: [], folders: [], active: null, theme: "bordo", seeded: false };
+const ui = {
+  section: "home", folderId: null, query: "", order: null,
+  mode: "list", queue: [], qi: 0, flipped: false, busy: false, enterAnim: true,
+  selecting: false, selected: new Set(), confirmBulk: false, confirmFolderId: null, openCat: null,
+  secOpen: { box: true, folder: true }
+};
+
+/* ---------- yardımcılar ---------- */
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "checked") e.checked = true;
+    else if (k === "disabled") e.disabled = true;
+    else if (k === "hidden") e.hidden = true;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function shuffleArr(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+const langOf = code => LANGS.find(l => l.code === code);
+function activeLang() { return data.langs.find(l => l.id === data.active) || data.langs[0]; }
+function langLabel(L) { return `${langOf(L.target).name} → ${langOf(L.back).name}`; }
+// Bayraklar: emoji yerine küçük görsel (Windows'ta bayraklar harf olarak görünmesin diye)
+// Bayraklar: satır içi SVG (dış bağlantı yok). Her biri 30x20 kutuda sade bir çizim.
+const FLAG_CC = { en:"gb", es:"es", fr:"fr", de:"de", it:"it", zh:"zh", ja:"ja", ko:"ko", ru:"ru", ar:"ar", pt:"pt", hi:"hi", nl:"nl", sv:"sv", no:"no", da:"da", pl:"pl", uk:"uk", el:"el", he:"he", fa:"fa", vi:"vi", th:"th", id:"id", az:"az", tr:"tr" };
+const FLAG_SVG = {
+  gb: '<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.5"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.5"/>',
+  es: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+  fr: '<rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+  de: '<rect width="30" height="7" fill="#000"/><rect y="7" width="30" height="6" fill="#DD0000"/><rect y="13" width="30" height="7" fill="#FFCE00"/>',
+  it: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+  zh: '<rect width="30" height="20" fill="#DE2910"/><circle cx="6" cy="6" r="2.6" fill="#FFDE00"/>',
+  ja: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#BC002D"/>',
+  ko: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.5" fill="#0047A0"/><path d="M9.5 10A5.5 5.5 0 0 1 20.5 10Z" fill="#CD2E3A"/>',
+  ru: '<rect width="30" height="7" fill="#fff"/><rect y="7" width="30" height="6" fill="#0039A6"/><rect y="13" width="30" height="7" fill="#D52B1E"/>',
+  ar: '<rect width="30" height="20" fill="#006C35"/><rect x="8" y="12" width="14" height="1.5" fill="#fff"/>',
+  pt: '<rect width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/><circle cx="12" cy="10" r="3" fill="#FFE900"/>',
+  hi: '<rect width="30" height="7" fill="#FF9933"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#138808"/><circle cx="15" cy="10" r="2" fill="#000080"/>',
+  nl: '<rect width="30" height="7" fill="#AE1C28"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#21468B"/>',
+  sv: '<rect width="30" height="20" fill="#006AA7"/><rect x="9" width="4" height="20" fill="#FECC00"/><rect y="8" width="30" height="4" fill="#FECC00"/>',
+  no: '<rect width="30" height="20" fill="#BA0C2F"/><rect x="9" width="4" height="20" fill="#fff"/><rect y="8" width="30" height="4" fill="#fff"/><rect x="10" width="2" height="20" fill="#00205B"/><rect y="9" width="30" height="2" fill="#00205B"/>',
+  da: '<rect width="30" height="20" fill="#C60C30"/><rect x="9" width="4" height="20" fill="#fff"/><rect y="8" width="30" height="4" fill="#fff"/>',
+  pl: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>',
+  uk: '<rect width="30" height="10" fill="#005BBB"/><rect y="10" width="30" height="10" fill="#FFD500"/>',
+  el: '<rect width="30" height="20" fill="#fff"/><rect y="4" width="30" height="2.9" fill="#0D5EAF"/><rect y="10" width="30" height="2.9" fill="#0D5EAF"/><rect y="16" width="30" height="2.9" fill="#0D5EAF"/><rect width="10" height="11" fill="#0D5EAF"/><rect x="4" width="2" height="11" fill="#fff"/><rect y="4.5" width="10" height="2" fill="#fff"/>',
+  he: '<rect width="30" height="20" fill="#fff"/><rect y="2" width="30" height="3" fill="#0038B8"/><rect y="15" width="30" height="3" fill="#0038B8"/><path d="M15 6L18 11.5H12Z M15 14L12 8.5H18Z" fill="none" stroke="#0038B8" stroke-width="0.8"/>',
+  fa: '<rect width="30" height="7" fill="#239F40"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#DA0000"/>',
+  vi: '<rect width="30" height="20" fill="#DA251D"/><path d="M15 5L16.8 10.2H22.2L17.8 13.4L19.4 18.6L15 15.4L10.6 18.6L12.2 13.4L7.8 10.2H13.2Z" fill="#FFFF00"/>',
+  th: '<rect width="30" height="20" fill="#A51931"/><rect y="4" width="30" height="12" fill="#F4F5F8"/><rect y="7" width="30" height="6" fill="#2D2A4A"/>',
+  id: '<rect width="30" height="10" fill="#CE1126"/><rect y="10" width="30" height="10" fill="#fff"/>',
+  az: '<rect width="30" height="7" fill="#0092D2"/><rect y="7" width="30" height="6" fill="#E4002B"/><rect y="13" width="30" height="7" fill="#00B73C"/><circle cx="11" cy="10" r="3" fill="#fff"/><circle cx="12" cy="10" r="2.5" fill="#E4002B"/>',
+  tr: '<rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="4" fill="#fff"/><circle cx="12.3" cy="10" r="3.2" fill="#E30A17"/><path d="M19.5 10L17.3 11.4L18.1 8.9L16.1 7.4H18.6L19.5 5L20.4 7.4H22.9L20.9 8.9L21.7 11.4Z" fill="#fff"/>'
+};
+function flagImg(code) {
+  const el = h("span", { class: "flag", "aria-hidden": "true" });
+  el.innerHTML = `<svg viewBox="0 0 30 20" width="20" height="14" preserveAspectRatio="none">${FLAG_SVG[FLAG_CC[code] || "tr"]}</svg>`;
+  return el;
+}
+function langTitle(L) {
+  return h("span", { class: "lang-title" },
+    flagImg(L.target), langOf(L.target).name, h("span", { class: "arrow", text: " → " }),
+    flagImg(L.back), langOf(L.back).name);
+}
+function wordsOfLang(id) { return data.words.filter(w => w.lang === id); }
+function wordsOfActive() { return wordsOfLang(data.active); }
+function foldersOfActive() { return data.folders.filter(f => f.lang === data.active); }
+function folderName(id) { return data.folders.find(f => f.id === id)?.name || ""; }
+function sectionTitle() {
+  if (ui.section === "folder") return "📁 " + (folderName(ui.folderId) || "Klasör");
+  if (ui.section === "box") return BOXES[ui.folderId].name;
+  return "Kelime listesi";
+}
+// Seviye işareti metni, temanın stiline göre
+function markText(box) {
+  const mode = document.body.dataset.mark;
+  if (mode === "roman") return ["I", "II", "III", "IV", "V"][box];
+  if (mode === "star") return "★".repeat(box + 1);
+  return String(box + 1);
+}
+
+/* ---------- kayıt ---------- */
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s && typeof s === "object") data = Object.assign(data, s);
+  } catch (e) {}
+  if (!Array.isArray(data.langs) || !data.langs.length) {
+    data.langs = [{ id: "en-tr", target: "en", back: "tr" }];
+    data.active = "en-tr";
+  }
+  // Eski sürümden geçiş: en/tr alanlarını front/back'e ve eski kutuları yeni seviyelere çevir
+  data.words = (data.words || []).filter(w => !w.lib).map(w => {
+    if (w.lang !== undefined) return w;
+    const old = typeof w.box === "number" ? w.box : (w.known === true ? 3 : 0);
+    return { id: w.id, lang: "en-tr", front: w.en, back: w.tr, folderId: w.folderId || null,
+      box: old >= 3 ? MAX_BOX : old };
+  });
+  data.folders = (data.folders || []).map(f => f.lang ? f : { ...f, lang: "en-tr" });
+  if (!data.langs.some(l => l.id === data.active)) data.active = data.langs[0].id;
+  if (!data.seeded) {
+    if (!data.seededV2) {
+      SEED.forEach(([en, tr]) => data.words.push({ id: uid(), lang: "en-tr", front: en, back: tr, folderId: null, box: 0 }));
+    }
+    data.seeded = true;
+  }
+  data.theme = THEME_ALIAS[data.theme] || data.theme;
+  applyTheme(data.theme, false);
+  applyMark(data.mark || "roman", false);
+  persist();
+}
+// Kullanıcı bir şey değiştirdiğinde çağrılır: zamanı işaretler, kaydeder, buluta gönderir
+function save() {
+  data.updatedAt = Date.now();
+  persist();
+}
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  cloudSchedule();
+}
+
+/* ---------- bulut senkron: Firebase modülü (aşağıda) bu kancaları doldurur ---------- */
+window.cloud = { user: null, push: null };
+let pushTimer = null, pushing = false, pushAgain = false;
+function cloudSchedule() {
+  if (!window.cloud.user) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(cloudPush, 600);
+}
+async function cloudPush() {
+  if (!window.cloud.user || !window.cloud.push) return;
+  if (pushing) { pushAgain = true; return; }
+  pushing = true;
+  data.updatedAt = data.updatedAt || Date.now();
+  try { await window.cloud.push(JSON.stringify(data), data.updatedAt); }
+  catch (e) { console.warn("kayıt hatası", e); }
+  pushing = false;
+  if (pushAgain) { pushAgain = false; cloudPush(); }
+}
+// Buluttaki kayıt değişince çağrılır. Daha yeni olan kazanır.
+window.cloudRemote = function (payload, at) {
+  if (payload == null) { cloudPush(); return; }
+  if (at > (data.updatedAt || 0)) adoptRemote(payload);
+  else if (at < (data.updatedAt || 0)) cloudPush();
+};
+function adoptRemote(payload) {
+  try {
+    data = Object.assign(data, JSON.parse(payload));
+    localStorage.setItem(KEY, JSON.stringify(data));
+    applyTheme(data.theme, false);
+    applyMark(data.mark || "roman", false);
+    render();
+  } catch (e) { console.warn(e); }
+}
+
+/* ---------- tekrar mantığı ---------- */
+function review(w, correct) {
+  w.box = correct ? up(w.box) : down(w.box);
+  save();
+}
+
+/* ---------- görünüm listesi ---------- */
+function viewWords() {
+  let list = wordsOfActive();
+  const q = ui.query.trim().toLowerCase();
+  if (q) {
+    list = list.filter(w => w.front.toLowerCase().includes(q) || w.back.toLowerCase().includes(q));
+  } else if (ui.section === "folder") {
+    list = list.filter(w => w.folderId === ui.folderId);
+  } else if (ui.section === "box") {
+    list = list.filter(w => w.box === ui.folderId);
+  }
+  if (ui.order) {
+    const pos = new Map(ui.order.map((id, i) => [id, i]));
+    list = [...list].sort((a, b) => (pos.get(a.id) ?? 1e9) - (pos.get(b.id) ?? 1e9));
+  }
+  return list;
+}
+
+/* ---------- menü ---------- */
+function setSide(open) {
+  document.getElementById("side").classList.toggle("open", open);
+  document.getElementById("scrim").classList.toggle("show", open);
+}
+
+/* ---------- gezinme ---------- */
+function resetView(extra) {
+  Object.assign(ui, { query: "", order: null, openCat: null, selecting: false, confirmBulk: false, confirmFolderId: null }, extra);
+  ui.selected.clear();
+  document.getElementById("search").value = "";
+  setSide(false);
+}
+function navigate(section, folderId = null) {
+  resetView({ section, folderId, mode: "list" });
+  render();
+}
+function topCard() {
+  if (!wordsOfActive().length) { navigate("home"); return; }
+  resetView({ section: "study", mode: "list" });
+  startStudy();
+}
+function topList() { navigate("all"); }
+
+// Seviye anahtarları: "box-0" ... "box-4"
+function catOpen(key, mode) {
+  const sc = { section: "box", folderId: Number(key.slice(4)) };
+  resetView({ ...sc, mode: "list" });
+  if (mode === "card") startStudy();
+  else render();
+}
+function toggleCat(key) {
+  clearTimeout(catTimer);
+  if (ui.openCat === key) { ui.openCat = null; renderNav(); return; }
+  ui.openCat = key;
+  renderNav();
+  catTimer = setTimeout(() => { if (ui.openCat === key) closeCats(); }, 4000);
+}
+let catTimer = null;
+function closeCats() {
+  clearTimeout(catTimer);
+  ui.openCat = null;
+  document.querySelectorAll(".cat.open").forEach(c => c.classList.remove("open"));
+}
+function deleteFolder(f) {
+  data.words.forEach(w => { if (w.folderId === f.id) w.folderId = null; });
+  data.folders = data.folders.filter(x => x.id !== f.id);
+  save();
+  if (ui.section === "folder" && ui.folderId === f.id) navigate("home");
+  else render();
+}
+function setActiveLang(id) {
+  data.active = id;
+  save();
+  resetView({ section: "all", mode: "list" });
+  render();
+}
+function renderNav() {
+  const L = activeLang();
+  document.getElementById("langLabel").replaceChildren(langTitle(L));
+  const words = wordsOfActive();
+  const boxN = i => words.filter(w => w.box === i).length;
+  const topCardActive = ui.mode === "card" && ui.section === "study";
+  const topListActive = ui.mode === "list" && ui.section === "all";
+
+  const catBlock = (key, label, n) => {
+    const open = ui.openCat === key;
+    return h("div", { class: "cat lv" + key.slice(4) + (open ? " open" : "") },
+      h("button", { class: "cat-head", onclick: () => toggleCat(key) },
+        h("span", { text: label }),
+        h("span", { class: "count", text: String(n) })),
+      h("div", { class: "subs", onclick: e => { if (e.target === e.currentTarget) closeCats(); } },
+        h("button", { class: "sub", onclick: () => catOpen(key, "card") }, "🃏 Kart"),
+        h("button", { class: "sub", onclick: () => catOpen(key, "list") }, "📋 Liste")));
+  };
+
+  const folderItems = foldersOfActive().map(f => {
+    const active = ui.section === "folder" && ui.folderId === f.id;
+    const confirming = ui.confirmFolderId === f.id;
+    return h("div", { class: "nav-item" + (active ? " active" : ""), role: "button", tabindex: "0",
+        onclick: () => navigate("folder", f.id) },
+      h("span", { class: "icon", text: "📁" }),
+      h("span", { text: f.name }),
+      h("span", { class: "count", text: String(words.filter(w => w.folderId === f.id).length) }),
+      h("button", { class: "del", title: "Klasörü sil", text: confirming ? "Sil?" : "✕",
+        onclick: e => {
+          e.stopPropagation();
+          if (confirming) deleteFolder(f);
+          else { ui.confirmFolderId = f.id; renderNav(); }
+        } }));
+  });
+
+  const toggleSec = key => { ui.secOpen[key] = !ui.secOpen[key]; renderNav(); };
+
+  document.getElementById("nav").replaceChildren(
+    h("div", { class: "pair" },
+      h("button", { class: "pbtn" + (topCardActive ? " active" : ""), onclick: topCard }, "🃏 Kart"),
+      h("button", { class: "pbtn" + (topListActive ? " active" : ""), onclick: topList }, "📋 Liste")),
+    h("div", { class: "nav-section", text: "Seviyeler", onclick: () => toggleSec("box") }),
+    h("div", { class: "nav-group", hidden: !ui.secOpen.box },
+      ...BOXES.map((b, i) => catBlock("box-" + i, b.name, boxN(i)))),
+    h("div", { class: "nav-section", text: "Klasörler", onclick: () => toggleSec("folder") }),
+    h("div", { class: "nav-group", hidden: !ui.secOpen.folder },
+      folderItems.length ? folderItems
+        : h("div", { style: "color:var(--muted);font-size:13px;padding:6px 12px", text: "Henüz klasör yok" }))
+  );
+}
+
+/* ---------- liste ---------- */
+function toggleSel(id) {
+  if (ui.selected.has(id)) ui.selected.delete(id); else ui.selected.add(id);
+  renderMain();
+}
+function toggleEdit() {
+  ui.selecting = !ui.selecting;
+  ui.selected.clear();
+  ui.confirmBulk = false;
+  renderMain();
+}
+function shuffle() {
+  ui.order = shuffleArr(viewWords().map(w => w.id));
+  renderMain();
+}
+function moveSelected() {
+  const target = document.getElementById("moveTo").value || null;
+  data.words.forEach(w => { if (ui.selected.has(w.id)) w.folderId = target; });
+  ui.selected.clear();
+  ui.selecting = false;
+  save();
+  render();
+}
+function deleteSelected() {
+  if (!ui.confirmBulk) { ui.confirmBulk = true; renderMain(); return; }
+  data.words = data.words.filter(w => !ui.selected.has(w.id));
+  ui.selected.clear();
+  ui.selecting = false;
+  ui.confirmBulk = false;
+  save();
+  render();
+}
+function editSelected() {
+  const id = [...ui.selected][0];
+  const w = data.words.find(x => x.id === id);
+  if (w) openWordDlg(w);
+}
+// Köşegen kart: sol üst İngilizce, sağ alt Türkçe, ortada seviye işareti
+function wordTile(w, i) {
+  const picked = ui.selected.has(w.id);
+  return h("div", { class: "tile" + (picked ? " picked" : ""), role: "button", tabindex: "0",
+      style: `--i:${i}`, title: BOXES[w.box].name,
+      onclick: () => ui.selecting ? toggleSel(w.id) : openCard(w.id) },
+    ui.selecting ? h("input", { type: "checkbox", class: "sel", checked: picked,
+      onclick: e => { e.stopPropagation(); toggleSel(w.id); } }) : null,
+    h("div", { class: "en-side" },
+      h("div", { class: "en", text: w.front }),
+      w.folderId ? h("div", { class: "fold", text: folderName(w.folderId) }) : null),
+    h("div", { class: "tr-side", text: w.back }),
+    h("span", { class: "mark", text: markText(w.box) }));
+}
+// Köşegen işaretlerini kutunun en-boy oranına göre döndürür, böylece köşegene paralel olur
+function fitTiles() {
+  document.querySelectorAll(".tile").forEach(t => {
+    const ang = -Math.atan2(t.offsetHeight, t.offsetWidth) * 180 / Math.PI;
+    t.style.setProperty("--tilt", ang.toFixed(2) + "deg");
+  });
+}
+function renderHome() {
+  const L = activeLang();
+  const n = wordsOfActive().length;
+  document.getElementById("content").replaceChildren(h("div", { class: "home fade" },
+    h("div", { class: "hero", text: "🃏" }),
+    h("h2", { text: n ? "Kelime çalışmaya hazır mısın?" : "Bu dilde henüz kelime yok" }),
+    h("p", { text: n ? `${langLabel(L)} · ${n} kelime. Kelime listesinden ya da kartlarla çalışmaya başla.`
+      : "Sol alttan '+ Kelime ekle' ile ilk kelimeni ekle." }),
+    n ? h("div", { class: "card-actions" },
+      h("button", { class: "btn primary", text: "🃏 Kartlarla çalış", onclick: topCard }),
+      h("button", { class: "btn", text: "📋 Kelime listesi", onclick: topList })) : null));
+}
+function renderList() {
+  const list = viewWords();
+  const q = ui.query.trim();
+  const canEdit = ui.section === "all";
+  const tools = [
+    h("button", { class: "btn", text: "🔀 Karıştır", disabled: list.length < 2, onclick: shuffle }),
+    h("button", { class: "btn", text: "▶ Kartla çalış", disabled: !list.length, onclick: startStudy }),
+    canEdit ? h("button", { class: "btn", text: ui.selecting ? "Bitti" : "✎ Düzenle", onclick: toggleEdit }) : null
+  ];
+  const nodes = [
+    h("div", { class: "toolbar fade" },
+      h("h2", { text: q ? `Arama: "${q}"` : sectionTitle() }),
+      h("div", { class: "tools" }, tools))
+  ];
+  if (!list.length) {
+    nodes.push(h("div", { class: "empty", text: q ? "Eşleşen kelime bulunamadı." : "Bu listede henüz kelime yok." }));
+  } else {
+    nodes.push(h("div", { class: "list" }, list.map((w, i) => wordTile(w, i))));
+  }
+  if (ui.selecting && canEdit) {
+    const one = ui.selected.size === 1;
+    const sel = h("select", { id: "moveTo" },
+      h("option", { value: "", text: "Yeni" }),
+      foldersOfActive().map(f => h("option", { value: f.id, text: f.name })));
+    nodes.push(h("div", { class: "selectbar" },
+      h("span", { text: `${ui.selected.size} kelime seçili` }),
+      sel,
+      h("button", { class: "btn primary", text: "Klasöre taşı", disabled: !ui.selected.size, onclick: moveSelected }),
+      h("button", { class: "btn", text: "Düzenle", disabled: !one, onclick: editSelected }),
+      h("button", { class: "btn", text: ui.confirmBulk ? "Emin misin? Tekrar tıkla" : "🗑 Sil", disabled: !ui.selected.size, onclick: deleteSelected }),
+      h("button", { class: "btn", text: "Tümünü seç", onclick: () => { list.forEach(w => ui.selected.add(w.id)); renderMain(); } })));
+  }
+  document.getElementById("content").replaceChildren(...nodes);
+  fitTiles();
+}
+
+/* ---------- kart modu ---------- */
+function openCard(id) {
+  const list = viewWords();
+  ui.queue = list.map(w => w.id);
+  ui.qi = Math.max(0, ui.queue.indexOf(id));
+  ui.flipped = false; ui.enterAnim = true; ui.mode = "card";
+  render();
+}
+function startStudy() {
+  const list = viewWords();
+  if (!list.length) { ui.mode = "list"; render(); return; }
+  ui.queue = list.map(w => w.id);
+  ui.qi = 0; ui.flipped = false; ui.enterAnim = true; ui.mode = "card";
+  render();
+}
+function goBack() {
+  if (ui.section === "study") navigate("home");
+  else { ui.mode = "list"; render(); }
+}
+function curWord() { return data.words.find(x => x.id === ui.queue[ui.qi]); }
+function afterQueue() {
+  ui.flipped = false; ui.enterAnim = true;
+  if (ui.qi >= ui.queue.length) ui.qi = 0;
+  render();
+}
+// Seviye yükselt: bir üst seviye, sıradan çıkar
+function know() {
+  const w = curWord(); if (!w) return;
+  review(w, true);
+  ui.queue.splice(ui.qi, 1);
+  afterQueue();
+}
+// Seviye düşür: bir alt seviye, bu oturumda sona eklenir
+function dontKnow() {
+  const w = curWord(); if (!w) return;
+  review(w, false);
+  const id = ui.queue.splice(ui.qi, 1)[0];
+  ui.queue.push(id);
+  afterQueue();
+}
+function toggleFlip(flip) {
+  ui.flipped = !ui.flipped;
+  flip.classList.toggle("flipped", ui.flipped);
+}
+const MAX_DRAG = 120; // kart bu mesafeden fazla kaydırılamaz
+function paint(el, dx, ok, bad) {
+  dx = Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dx));
+  el.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 20}deg)` : "";
+  ok.style.opacity = Math.min(1, Math.max(0, dx / 110));
+  bad.style.opacity = Math.min(1, Math.max(0, -dx / 110));
+}
+// Kartı sağa (1: yükselt) veya sola (-1: düşür) uçurur
+function flyOut(dir, el) {
+  if (ui.busy || !el) return;
+  ui.busy = true;
+  el.classList.remove("dragging");
+  el.style.transition = "transform .45s cubic-bezier(.4,0,.6,1)";
+  el.style.transform = `translateX(${dir * (innerWidth + 420)}px) rotate(${dir * 28}deg)`;
+  const ov = el.querySelector(dir > 0 ? ".overlay.up" : ".overlay.down");
+  if (ov) ov.style.opacity = "1";
+  setTimeout(() => { if (dir > 0) know(); else dontKnow(); }, 430);
+}
+function renderCard() {
+  ui.busy = false;
+  const content = document.getElementById("content");
+  const w = curWord();
+  if (!w) {
+    content.replaceChildren(h("div", { class: "card-wrap fade" },
+      h("div", { class: "empty", text: "Bu listedeki kartlar bitti 🎉" }),
+      h("div", { class: "card-actions" },
+        h("button", { class: "btn primary", text: "Baştan başla", onclick: startStudy }),
+        h("button", { class: "btn", text: "← Geri", onclick: goBack }))));
+    return;
+  }
+  const enter = ui.enterAnim; ui.enterAnim = false;
+  const L = activeLang();
+  const frontLang = langOf(L.target).name, backLang = langOf(L.back).name;
+  const upBox = up(w.box), downBox = down(w.box);
+  const upName = BOXES[upBox].name, downName = BOXES[downBox].name;
+
+  let swipe;
+  const stay = w.box === MAX_BOX;
+  const upLabel = stay ? "Bu seviyede kal" : "Seviye yükselt";
+  const stayDown = w.box === 0;
+  const downLabel = stayDown ? "Bu seviyede kal" : "Seviye düşür";
+  const flip = h("div", { class: "flip" + (ui.flipped ? " flipped" : "") },
+    h("div", { class: "face front" },
+      h("div", { class: "tops" },
+        h("span", { class: "tagline", text: frontLang }),
+        h("span", { class: "lvl", text: BOXES[w.box].name })),
+      h("div", { class: "word", text: w.front }),
+      h("div", { class: "foot" },
+        h("button", { class: "act", text: "↻ Çevir", onclick: e => { e.stopPropagation(); toggleFlip(flip); } }))),
+    h("div", { class: "face back" },
+      h("div", { class: "tops" },
+        h("span", { class: "tagline", text: backLang }),
+        h("span", { class: "lvl", text: BOXES[w.box].name })),
+      h("div", { class: "word", text: w.back }),
+      h("div", { class: "foot" },
+        h("button", { class: "act", text: stayDown ? downLabel : "↓ " + downLabel, onclick: e => { e.stopPropagation(); flyOut(-1, swipe); } }),
+        h("button", { class: "act", text: stay ? upLabel : "↑ " + upLabel, onclick: e => { e.stopPropagation(); flyOut(1, swipe); } }))));
+  const ovUp = h("div", { class: "overlay up" }, h("span", { class: "mark", text: markText(upBox) }), h("span", { class: "ov-txt", text: upLabel }));
+  const ovDown = h("div", { class: "overlay down" }, h("span", { class: "mark", text: markText(downBox) }), h("span", { class: "ov-txt", text: downLabel }));
+  swipe = h("div", { class: "swipe" + (enter ? " enter" : "") }, flip,
+    h("span", { class: "mark card-mark", text: markText(w.box) }), ovUp, ovDown);
+
+  // Mouse ve dokunmatik için sürükleme (pointer events)
+  let d = null;
+  swipe.addEventListener("pointerdown", e => {
+    if (ui.busy || e.button > 0 || e.target.closest("button")) return;
+    d = { id: e.pointerId, x0: e.clientX, dx: 0, moved: false };
+    swipe.setPointerCapture(e.pointerId);
+    swipe.classList.add("dragging");
+  });
+  swipe.addEventListener("pointermove", e => {
+    if (!d || e.pointerId !== d.id) return;
+    d.dx = e.clientX - d.x0;
+    if (Math.abs(d.dx) > 6) d.moved = true;
+    paint(swipe, d.dx, ovUp, ovDown);
+  });
+  const endDrag = e => {
+    if (!d || e.pointerId !== d.id) return;
+    const { dx, moved } = d; d = null;
+    swipe.classList.remove("dragging");
+    if (!moved) { toggleFlip(flip); return; }
+    if (e.type === "pointerup" && Math.abs(dx) > 110) flyOut(dx > 0 ? 1 : -1, swipe);
+    else paint(swipe, 0, ovUp, ovDown);
+  };
+  swipe.addEventListener("pointerup", endDrag);
+  swipe.addEventListener("pointercancel", endDrag);
+
+  content.replaceChildren(h("div", { class: "card-wrap fade" },
+    h("div", { class: "toolbar" },
+      h("button", { class: "btn", text: "← Geri", onclick: goBack }),
+      h("span", { class: "progress", text: `${ui.qi + 1} / ${ui.queue.length}` })),
+    h("div", { class: "stage" }, swipe),
+    h("div", { class: "keys" },
+      "Kaydır, veya ", h("kbd", { text: "←" }), " düşür · ", h("kbd", { text: "→" }), " yükselt · ",
+      h("kbd", { text: "↑" }), " / ", h("kbd", { text: "Boşluk" }), " çevir")
+  ));
+}
+
+/* ---------- ana render ---------- */
+function renderMain() {
+  // arama çubuğu yalnızca kelime listesi görünürken
+  const inList = ui.mode === "list" && ui.section !== "home" && ui.section !== "study";
+  document.getElementById("searchWrap").style.display = inList ? "" : "none";
+  if (ui.mode === "card") renderCard();
+  else if (ui.section === "home") renderHome();
+  else renderList();
+}
+function render() {
+  renderNav();
+  renderMain();
+}
+
+/* ---------- arama ---------- */
+document.getElementById("search").addEventListener("input", e => {
+  ui.query = e.target.value;
+  ui.order = null;
+  ui.selecting = false;
+  ui.selected.clear();
+  renderMain();
+});
+
+/* ---------- kelime ekle / düzenle ---------- */
+const wordDlg = document.getElementById("wordDlg");
+const wordForm = document.getElementById("wordForm");
+const folderDlg = document.getElementById("folderDlg");
+const folderForm = document.getElementById("folderForm");
+
+function openWordDlg(w) {
+  const L = activeLang();
+  document.getElementById("wordTitle").textContent = w ? "Kelimeyi düzenle" : "Yeni kelime";
+  document.getElementById("frontTxt").textContent = langOf(L.target).name + " (ön yüz)";
+  document.getElementById("backTxt").textContent = langOf(L.back).name + " (arka yüz)";
+  wordForm.wid.value = w ? w.id : "";
+  wordForm.front.value = w ? w.front : "";
+  wordForm.back.value = w ? w.back : "";
+  document.getElementById("wordFolder").replaceChildren(
+    h("option", { value: "", text: "Yeni" }),
+    foldersOfActive().map(f => h("option", { value: f.id, text: f.name })));
+  wordForm.folder.value = w ? (w.folderId || "") : (ui.section === "folder" ? ui.folderId : "");
+  setSide(false);
+  wordDlg.showModal();
+}
+document.getElementById("addWordBtn").addEventListener("click", () => openWordDlg(null));
+wordDlg.addEventListener("close", () => {
+  if (wordDlg.returnValue === "ok") {
+    const front = wordForm.front.value.trim(), back = wordForm.back.value.trim();
+    const folder = wordForm.folder.value || null, id = wordForm.wid.value;
+    if (front && back) {
+      if (id) {
+        const w = data.words.find(x => x.id === id);
+        if (w) { w.front = front; w.back = back; w.folderId = folder; }
+      } else {
+        data.words.push({ id: uid(), lang: data.active, front, back, folderId: folder, box: 0 });
+      }
+      save();
+    }
+  }
+  wordForm.reset();
+  render();
+});
+
+document.getElementById("addFolderBtn").addEventListener("click", () => { setSide(false); folderDlg.showModal(); });
+folderDlg.addEventListener("close", () => {
+  if (folderDlg.returnValue === "ok") {
+    const name = folderForm.fname.value.trim();
+    if (name) { data.folders.push({ id: uid(), name, lang: data.active }); save(); }
+  }
+  folderForm.reset();
+  render();
+});
+
+/* ---------- diller ---------- */
+const langDlg = document.getElementById("langDlg");
+const newLangDlg = document.getElementById("newLangDlg");
+const newLangForm = document.getElementById("newLangForm");
+document.getElementById("langBtn").addEventListener("click", () => {
+  setSide(false);
+  document.getElementById("langList").replaceChildren(...data.langs.map(L =>
+    h("button", { class: "opt", onclick: () => { langDlg.close("pick"); setActiveLang(L.id); } },
+      h("span", { class: "sw", style: "background:linear-gradient(135deg,var(--accent),var(--accent2))" }),
+      h("span", {}, langTitle(L),
+        h("small", { text: `${wordsOfLang(L.id).length} kelime` }))
+    )));
+  langDlg.showModal();
+});
+document.getElementById("newLangBtn").addEventListener("click", () => {
+  langDlg.close("cancel");
+  const targets = LANGS.filter(l => l.code !== "tr");
+  newLangForm.target.replaceChildren(...targets.map(l => h("option", { value: l.code, text: l.flag + " " + l.name })));
+  newLangForm.back.replaceChildren(...LANGS.map(l => h("option", { value: l.code, text: l.flag + " " + l.name })));
+  newLangForm.target.value = "fr";
+  newLangForm.back.value = "tr";
+  newLangDlg.showModal();
+});
+newLangDlg.addEventListener("close", () => {
+  if (newLangDlg.returnValue === "ok") {
+    const t = newLangForm.target.value, b = newLangForm.back.value;
+    if (t && b && t !== b) {
+      const id = t + "-" + b;
+      if (!data.langs.some(l => l.id === id)) data.langs.push({ id, target: t, back: b });
+      setActiveLang(id);
+    }
+  }
+  newLangForm.reset();
+});
+
+/* ---------- temalar ---------- */
+const themeDlg = document.getElementById("themeDlg");
+document.getElementById("themeBtn").addEventListener("click", () => {
+  setSide(false);
+  renderMarkList();
+  showTab("theme");
+  document.getElementById("themeList").replaceChildren(...THEMES.map(t =>
+    h("button", { class: "opt", onclick: () => { applyTheme(t.id); themeDlg.close(); } },
+      h("span", { class: "sw", style: "background:" + t.sw }),
+      h("span", {}, h("span", { text: t.name }), h("small", { text: t.desc }))
+    )));
+  themeDlg.showModal();
+});
+// Seviye işareti: tema seçiminden bağımsız
+const MARKS = [
+  { id: "roman", name: "Romen",  desc: "I, II, III, IV, V" },
+  { id: "num",   name: "Sayı",   desc: "1, 2, 3, 4, 5" },
+  { id: "star",  name: "Yıldız", desc: "Seviye kadar yıldız" }
+];
+function renderMarkList() {
+  document.getElementById("markList").replaceChildren(...MARKS.map(m =>
+    h("button", { class: "opt", onclick: () => applyMark(m.id) },
+      h("span", { class: "sw", style: "background:var(--accent)" }),
+      h("span", {}, h("span", { text: m.name + (data.mark === m.id ? " · seçili" : "") }), h("small", { text: m.desc }))
+    )));
+}
+function applyMark(m, save_ = true) {
+  data.mark = m;
+  document.body.dataset.mark = m;
+  if (save_) save();
+  renderMarkList();
+  renderMain();
+}
+function showTab(t) {
+  document.getElementById("pane-theme").hidden = t !== "theme";
+  document.getElementById("pane-mark").hidden = t !== "mark";
+  document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+}
+document.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+function applyTheme(id, save_ = true) {
+  const t = themeOf(id);
+  data.theme = t.id;
+  document.body.dataset.theme = t.id;
+  document.documentElement.dataset.theme = t.id;
+  if (save_) save();
+}
+
+/* ---------- nasıl kullanılır ---------- */
+document.getElementById("helpBtn").addEventListener("click", () => { setSide(false); document.getElementById("helpDlg").showModal(); });
+
+/* ---------- genel kapatma ---------- */
+document.querySelectorAll("[data-cancel]").forEach(b =>
+  b.addEventListener("click", () => b.closest("dialog").close("cancel")));
+
+/* ---------- mobil menü ---------- */
+document.getElementById("menuBtn").addEventListener("click", () => setSide(true));
+document.getElementById("closeSide").addEventListener("click", () => setSide(false));
+document.getElementById("scrim").addEventListener("click", () => setSide(false));
+
+/* seçim açıkken başka bir yere basılırsa kapat */
+document.addEventListener("pointerdown", e => {
+  if (ui.openCat && !e.target.closest(".cat.open")) closeCats();
+});
+
+/* ---------- klavye ---------- */
+document.addEventListener("keydown", e => {
+  if (ui.mode !== "card" || ui.busy || e.target.matches("input,select,textarea") || document.querySelector("dialog[open]")) return;
+  const el = document.querySelector(".swipe");
+  if (e.key === "ArrowRight") { e.preventDefault(); flyOut(1, el); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); flyOut(-1, el); }
+  else if (e.key === "ArrowUp" || e.key === " ") {
+    e.preventDefault();
+    if (el) toggleFlip(el.querySelector(".flip"));
+  }
+});
+
+window.addEventListener("resize", fitTiles);
+load();
+render();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// Firebase proje ayarlarındaki config buraya yazılacak
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB2AwY3M4ANoD-hkFud2zgdI9JRuiPU3vg",
+  authDomain: "flashcard-c88bf.firebaseapp.com",
+  projectId: "flashcard-c88bf",
+  storageBucket: "flashcard-c88bf.firebasestorage.app",
+  messagingSenderId: "268555413175",
+  appId: "1:268555413175:web:1f742d65345c31a7758f32"
+};
+const fbConfigured = !FIREBASE_CONFIG.apiKey.startsWith("BURAYA");
+const btn = document.getElementById("accountBtn");
+
+function setBtn(user) {
+  if (!btn) return;
+  btn.disabled = !fbConfigured;
+  btn.textContent = !fbConfigured ? "🔐 Yapılandırılmadı" : user ? "🔓 Çıkış yap" : "🔐 Google ile giriş";
+  btn.title = user ? (user.email || "") : "";
+}
+setBtn(null);
+
+if (fbConfigured) {
+  try {
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const fdb = getFirestore(app);
+    let unsub = null;
+
+    onAuthStateChanged(auth, user => {
+      window.cloud.user = user;
+      if (unsub) { unsub(); unsub = null; }
+      if (user) {
+        unsub = onSnapshot(doc(fdb, "users", user.uid), snap => {
+          if (snap.metadata.hasPendingWrites) return;
+          const r = snap.exists() ? snap.data() : null;
+          const payload = r && typeof r.payload === "string" ? r.payload : null;
+          window.cloudRemote(payload, r ? (r.at || 0) : 0);
+        }, err => console.warn("senkron hatası", err));
+      }
+      setBtn(user);
+    });
+
+    window.cloud.push = (payload, at) =>
+      setDoc(doc(fdb, "users", window.cloud.user.uid), { payload, at });
+
+    btn.addEventListener("click", async () => {
+      try {
+        if (window.cloud.user) await signOut(auth);
+        else await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) { console.warn("giriş hatası", e); }
+    });
+  } catch (e) { console.warn("Firebase başlatılamadı", e); }
+}
+</script>
+</body>
+</html>
