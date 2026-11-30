@@ -623,48 +623,51 @@ function markText(box) {
 }
 
 /* ---------- kayıt ---------- */
+function guestData(theme) {
+  // Misafir verisi: 25 kelime, her seviyede 5. 20'si "Renkler" ve "Zarflar" klasörlerinde, 5'i klasörsüz.
+  const colors = [["red","kırmızı"],["blue","mavi"],["green","yeşil"],["yellow","sarı"],["black","siyah"],["white","beyaz"],["orange","turuncu"],["purple","mor"],["brown","kahverengi"],["pink","pembe"]];
+  const adverbs = [["quickly","hızlıca"],["slowly","yavaş"],["always","her zaman"],["never","asla"],["often","sık sık"],["sometimes","bazen"],["usually","genellikle"],["already","zaten"],["really","gerçekten"],["together","birlikte"]];
+  const loose = [["study","ders"],["abandon","terk etmek"],["benefit","fayda"],["curious","meraklı"],["labor","emek"]];
+  const all = [
+    ...colors.map(([en, tr]) => ({ en, tr, folderId: "f-renk" })),
+    ...adverbs.map(([en, tr]) => ({ en, tr, folderId: "f-zarf" })),
+    ...loose.map(([en, tr]) => ({ en, tr, folderId: null }))
+  ];
+  return {
+    langs: [{ id: "en-tr", target: "en", back: "tr" }],
+    active: "en-tr",
+    folders: [{ id: "f-renk", name: "Renkler", lang: "en-tr" }, { id: "f-zarf", name: "Zarflar", lang: "en-tr" }],
+    words: all.map((w, i) => ({ id: "g" + i, lang: "en-tr", front: w.en, back: w.tr, folderId: w.folderId, box: Math.floor(i / 5) })),
+    theme: theme || "bordo",
+    mark: "roman",
+    updatedAt: 0
+  };
+}
 function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (s && typeof s === "object") data = Object.assign(data, s);
-  } catch (e) {}
-  if (!Array.isArray(data.langs) || !data.langs.length) {
-    data.langs = [{ id: "en-tr", target: "en", back: "tr" }];
-    data.active = "en-tr";
-  }
-  // Eski sürümden geçiş: en/tr alanlarını front/back'e ve eski kutuları yeni seviyelere çevir
-  data.words = (data.words || []).filter(w => !w.lib).map(w => {
-    if (w.lang !== undefined) return w;
-    const old = typeof w.box === "number" ? w.box : (w.known === true ? 3 : 0);
-    return { id: w.id, lang: "en-tr", front: w.en, back: w.tr, folderId: w.folderId || null,
-      box: old >= 3 ? MAX_BOX : old };
-  });
-  data.folders = (data.folders || []).map(f => f.lang ? f : { ...f, lang: "en-tr" });
-  if (!data.langs.some(l => l.id === data.active)) data.active = data.langs[0].id;
-  if (!data.seeded) {
-    if (!data.seededV2) {
-      SEED.forEach(([en, tr]) => data.words.push({ id: uid(), lang: "en-tr", front: en, back: tr, folderId: null, box: 0 }));
-    }
-    data.seeded = true;
-  }
-  data.theme = THEME_ALIAS[data.theme] || data.theme;
+  // Tarayıcıda veri tutulmaz: eski sürümden kalan kayıt silinir
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  data = guestData();
   applyTheme(data.theme, false);
-  applyMark(data.mark || "roman", false);
-  persist();
+  applyMark(data.mark, false);
 }
 // Kullanıcı bir şey değiştirdiğinde çağrılır: zamanı işaretler, kaydeder, buluta gönderir
+let unsaved = false, saveSeq = 0;
 function save() {
   data.updatedAt = Date.now();
-  persist();
-}
-function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  saveSeq++;
+  unsaved = true;
   cloudSchedule();
 }
 
-/* ---------- bulut senkron: Firebase modülü (aşağıda) bu kancaları doldurur ---------- */
+/* ---------- bulut senkron (Firebase modülü bu kancaları doldurur) ---------- */
+// Giriş yapılmadan kayıt yapılmaz: veriler yalnızca bellekte, sayfa yenilenince sıfırlanır
 window.cloud = { user: null, push: null };
 let pushTimer = null, pushing = false, pushAgain = false;
+function needLogin() {
+  if (window.cloud.user) return true;
+  alert("Kelime ve klasör eklemek veya silmek için Google ile giriş yapın.");
+  return false;
+}
 function cloudSchedule() {
   if (!window.cloud.user) return;
   clearTimeout(pushTimer);
@@ -674,27 +677,43 @@ async function cloudPush() {
   if (!window.cloud.user || !window.cloud.push) return;
   if (pushing) { pushAgain = true; return; }
   pushing = true;
+  const seq = saveSeq;
   data.updatedAt = data.updatedAt || Date.now();
-  try { await window.cloud.push(JSON.stringify(data), data.updatedAt); }
-  catch (e) { console.warn("kayıt hatası", e); }
+  try {
+    await window.cloud.push(JSON.stringify(data), data.updatedAt);
+    if (seq === saveSeq) unsaved = false;
+  } catch (e) { console.warn("kayıt hatası", e); }
   pushing = false;
   if (pushAgain) { pushAgain = false; cloudPush(); }
 }
-// Buluttaki kayıt değişince çağrılır. Daha yeni olan kazanır.
-window.cloudRemote = function (payload, at) {
+// Buluttaki kayıt değişince çağrılır. Girişte bulut her zaman esas alınır, sonrasında daha yeni olan kazanır.
+window.cloudRemote = function (payload, at, first) {
   if (payload == null) { cloudPush(); return; }
-  if (at > (data.updatedAt || 0)) adoptRemote(payload);
+  if (first || at > (data.updatedAt || 0)) adoptRemote(payload);
   else if (at < (data.updatedAt || 0)) cloudPush();
 };
 function adoptRemote(payload) {
   try {
     data = Object.assign(data, JSON.parse(payload));
-    localStorage.setItem(KEY, JSON.stringify(data));
     applyTheme(data.theme, false);
     applyMark(data.mark || "roman", false);
+    unsaved = false;
     render();
   } catch (e) { console.warn(e); }
 }
+// Çıkış yapılınca tarayıcıda hiçbir şey kalmaz, misafir verisine dönülür
+window.cloudReset = function () {
+  clearTimeout(pushTimer);
+  unsaved = false;
+  data = guestData(data.theme);
+  applyTheme(data.theme, false);
+  applyMark(data.mark, false);
+  render();
+};
+// Kaydedilmemiş değişiklik varken sayfa kapatılmaya veya yenilenmeye çalışılırsa uyar
+window.addEventListener("beforeunload", e => {
+  if (unsaved) { e.preventDefault(); e.returnValue = ""; }
+});
 
 /* ---------- tekrar mantığı ---------- */
 function review(w, correct) {
@@ -765,6 +784,7 @@ function closeCats() {
   document.querySelectorAll(".cat.open").forEach(c => c.classList.remove("open"));
 }
 function deleteFolder(f) {
+  if (!needLogin()) return;
   data.words.forEach(w => { if (w.folderId === f.id) w.folderId = null; });
   data.folders = data.folders.filter(x => x.id !== f.id);
   save();
@@ -852,6 +872,7 @@ function moveSelected() {
   render();
 }
 function deleteSelected() {
+  if (!needLogin()) return;
   if (!ui.confirmBulk) { ui.confirmBulk = true; renderMain(); return; }
   data.words = data.words.filter(w => !ui.selected.has(w.id));
   ui.selected.clear();
@@ -1120,7 +1141,7 @@ function openWordDlg(w) {
   setSide(false);
   wordDlg.showModal();
 }
-document.getElementById("addWordBtn").addEventListener("click", () => openWordDlg(null));
+document.getElementById("addWordBtn").addEventListener("click", () => { if (needLogin()) openWordDlg(null); });
 wordDlg.addEventListener("close", () => {
   if (wordDlg.returnValue === "ok") {
     const front = wordForm.front.value.trim(), back = wordForm.back.value.trim();
@@ -1139,7 +1160,7 @@ wordDlg.addEventListener("close", () => {
   render();
 });
 
-document.getElementById("addFolderBtn").addEventListener("click", () => { setSide(false); folderDlg.showModal(); });
+document.getElementById("addFolderBtn").addEventListener("click", () => { if (!needLogin()) return; setSide(false); folderDlg.showModal(); });
 folderDlg.addEventListener("close", () => {
   if (folderDlg.returnValue === "ok") {
     const name = folderForm.fname.value.trim();
@@ -1295,17 +1316,20 @@ if (fbConfigured) {
     const auth = getAuth(app);
     const fdb = getFirestore(app);
     let unsub = null;
-
     onAuthStateChanged(auth, user => {
-      window.cloud.user = user;
       if (unsub) { unsub(); unsub = null; }
+      window.cloud.user = user;
       if (user) {
+        let first = true;
         unsub = onSnapshot(doc(fdb, "users", user.uid), snap => {
           if (snap.metadata.hasPendingWrites) return;
           const r = snap.exists() ? snap.data() : null;
           const payload = r && typeof r.payload === "string" ? r.payload : null;
-          window.cloudRemote(payload, r ? (r.at || 0) : 0);
+          window.cloudRemote(payload, r ? (r.at || 0) : 0, first);
+          first = false;
         }, err => console.warn("senkron hatası", err));
+      } else {
+        window.cloudReset();
       }
       setBtn(user);
     });
