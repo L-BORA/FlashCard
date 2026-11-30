@@ -428,13 +428,29 @@ dialog input:focus,dialog select:focus{border-color:var(--accent);box-shadow:0 0
   </div>
 </dialog>
 
+<!-- giriş gerekli uyarısı -->
+<dialog id="loginDlg">
+  <div class="dlg-head"><h3>Giriş gerekli</h3><button type="button" class="x-btn" data-cancel aria-label="Kapat">✕</button></div>
+  <p>Kelime ve klasör eklemek, silmek ya da yeni dil eklemek için Google ile giriş yapmalısın. Giriş yapınca kelimelerin kaydedilir ve tüm cihazlarında görünür.</p>
+  <div class="dlg-actions">
+    <button type="button" class="btn" data-cancel>Vazgeç</button>
+    <button type="button" class="btn primary" id="loginDlgBtn">🔐 Google ile giriş</button>
+  </div>
+</dialog>
+
 <!-- nasıl kullanılır -->
 <dialog id="helpDlg">
   <h3>Nasıl kullanılır?</h3>
+  <div class="help-h">Misafir modu</div>
+  <ul>
+    <li>Giriş yapmadan kelimelere bakabilir ve kartlarla çalışabilirsin. Sayfayı yenileyince değişiklikler sıfırlanır.</li>
+    <li>Kaydedilmemiş değişiklik varken sayfayı kapatırsan ya da yenilersen uyarı çıkar.</li>
+  </ul>
   <div class="help-h">Kelime ekleme</div>
   <ul>
-    <li>Sol alttaki <b>+ Kelime ekle</b> ile kelime ekle. Ön yüz öğrendiğin dilde, arka yüz ana dilinde olur.</li>
-    <li><b>+ Klasör oluştur</b> ile kelimelerini gruplayabilirsin. Örneğin "Fiiller" ya da "Zarflar".</li>
+    <li>Kelime ve klasör eklemek, silmek ya da yeni dil eklemek için <b>Google ile giriş</b> yapmalısın. Sol menüdeki <b>🔐 Google ile giriş</b> butonunu kullan.</li>
+    <li>Giriş yaptığında kelimelerin ve klasörlerin kaydedilir ve tüm cihazlarında aynı görünür.</li>
+    <li>Ön yüz öğrendiğin dilde, arka yüz ana dilinde olur. <b>+ Klasör oluştur</b> ile kelimelerini gruplayabilirsin.</li>
   </ul>
   <div class="help-h">Kartlarla çalışma</div>
   <ul>
@@ -456,7 +472,7 @@ dialog input:focus,dialog select:focus{border-color:var(--accent);box-shadow:0 0
   </ul>
   <div class="help-h">Diller ve temalar</div>
   <ul>
-    <li><b>🌍 Diller</b> ile yeni bir dil ekleyebilirsin. Her dilin kelimeleri ayrı tutulur.</li>
+    <li><b>🌍 Diller</b> penceresinden dil değiştirebilirsin. Yeni dil eklemek için giriş yapmalısın, her dilin kelimeleri ayrı tutulur.</li>
     <li><b>🎨 Tema</b> ile görünümü değiştirebilirsin.</li>
   </ul>
   <div class="dlg-actions"><button type="button" class="btn primary" data-cancel>Tamam</button></div>
@@ -663,9 +679,13 @@ function save() {
 // Giriş yapılmadan kayıt yapılmaz: veriler yalnızca bellekte, sayfa yenilenince sıfırlanır
 window.cloud = { user: null, push: null };
 let pushTimer = null, pushing = false, pushAgain = false;
+document.getElementById("loginDlgBtn").addEventListener("click", () => {
+  document.getElementById("loginDlg").close("login");
+  document.getElementById("accountBtn").click();
+});
 function needLogin() {
   if (window.cloud.user) return true;
-  alert("Kelime ve klasör eklemek veya silmek için Google ile giriş yapın.");
+  document.getElementById("loginDlg").showModal();
   return false;
 }
 function cloudSchedule() {
@@ -1185,6 +1205,7 @@ document.getElementById("langBtn").addEventListener("click", () => {
   langDlg.showModal();
 });
 document.getElementById("newLangBtn").addEventListener("click", () => {
+  if (!needLogin()) return;
   langDlg.close("cancel");
   const targets = LANGS.filter(l => l.code !== "tr");
   newLangForm.target.replaceChildren(...targets.map(l => h("option", { value: l.code, text: l.flag + " " + l.name })));
