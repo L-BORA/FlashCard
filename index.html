@@ -457,15 +457,14 @@ dialog input:focus,dialog select:focus{border-color:var(--accent);box-shadow:0 0
     <li>Kartı sağa kaydır ya da <b>→</b> tuşuna bas: <b>seviye yükselt</b>, kelime bir üst seviyeye çıkar.</li>
     <li>Kartı sola kaydır ya da <b>←</b> tuşuna bas: <b>seviye düşür</b>, kelime bir alt seviyeye iner.</li>
     <li>Kartı çevirmek için karta dokun ya da <b>Boşluk</b> tuşuna bas.</li>
-    <li>Kartı yukarı kaydırırsan ya da <b>↑</b> tuşuna basarsan kart yukarı uçar ve aynı kart yeniden gelir. Seviye değişmez.</li>
+    <li>Kartı yukarı kaydırırsan ya da <b>↑</b> tuşuna basarsan kart seviyesi değişmeden sıradaki karta geçilir.</li>
     <li>Seviye 1'deki kartlar sola kaydırılamaz.</li>
   </ul>
   <div class="help-h">Seviyeler</div>
   <ul>
-    <li><b>Yeni:</b> istediğin kadar bakabilirsin.</li>
     <li><b>Seviye 1:</b> günde 4 kez. <b>Seviye 2:</b> günde 2 kez. <b>Seviye 3:</b> günde 1 kez.</li>
     <li><b>Öğrendiklerim:</b> haftada 1 kez.</li>
-    <li>Seviye işareti Tema penceresinden Romen, Sayı ya da Yıldız olarak seçilir. Yeni en düşük, Öğrendiklerim en yüksek seviyedir.</li>
+    <li>Seviye işareti Tema penceresinden Romen, Sayı ya da Yıldız olarak seçilir. Seviye 1 en düşük, Öğrendiklerim en yüksek seviyedir. En alt seviyedeki kart sola kaydırılamaz.</li>
     <li>Klasördeki kelimeler klasörde kalır ve seviyelerde de görünür.</li>
   </ul>
   <div class="help-h">Düzenleme</div>
@@ -474,6 +473,7 @@ dialog input:focus,dialog select:focus{border-color:var(--accent);box-shadow:0 0
   </ul>
   <div class="help-h">Diller ve temalar</div>
   <ul>
+    <li><b>📐 Matematik</b> konusunda türev ve trigonometri kartları hazır gelir.</li>
     <li><b>🌍 Diller</b> penceresinden dil değiştirebilirsin. Yeni dil eklemek için giriş yapmalısın, her dilin kelimeleri ayrı tutulur.</li>
     <li><b>🎨 Tema</b> ile görünümü değiştirebilirsin.</li>
   </ul>
@@ -521,7 +521,6 @@ const SEED = [
 
 // Seviyeler. Doğru bilinince bir üst seviyeye, yanlış bilinince bir alt seviyeye geçilir.
 const BOXES = [
-  { name: "Yeni" },
   { name: "Seviye 1" },
   { name: "Seviye 2" },
   { name: "Seviye 3" },
@@ -579,12 +578,17 @@ function shuffleArr(a) {
   }
   return b;
 }
-const langOf = code => LANGS.find(l => l.code === code);
+// Konu dilleri (dil değil): Matematik gibi hazır konular
+const SUBJECTS = [{ code: "math", name: "Matematik" }];
+const langOf = code => LANGS.find(l => l.code === code) || SUBJECTS.find(l => l.code === code);
 function activeLang() { return data.langs.find(l => l.id === data.active) || data.langs[0]; }
-function langLabel(L) { return `${langOf(L.target).name} → ${langOf(L.back).name}`; }
+function langLabel(L) {
+  if (L.target === "math") return "Matematik";
+  return `${langOf(L.target).name} → ${langOf(L.back).name}`;
+}
 // Bayraklar: emoji yerine küçük görsel (Windows'ta bayraklar harf olarak görünmesin diye)
 // Bayraklar: satır içi SVG (dış bağlantı yok). Her biri 30x20 kutuda sade bir çizim.
-const FLAG_CC = { en:"gb", es:"es", fr:"fr", de:"de", it:"it", zh:"zh", ja:"ja", ko:"ko", ru:"ru", ar:"ar", pt:"pt", hi:"hi", nl:"nl", sv:"sv", no:"no", da:"da", pl:"pl", uk:"uk", el:"el", he:"he", fa:"fa", vi:"vi", th:"th", id:"id", az:"az", tr:"tr" };
+const FLAG_CC = { math:"math", en:"gb", es:"es", fr:"fr", de:"de", it:"it", zh:"zh", ja:"ja", ko:"ko", ru:"ru", ar:"ar", pt:"pt", hi:"hi", nl:"nl", sv:"sv", no:"no", da:"da", pl:"pl", uk:"uk", el:"el", he:"he", fa:"fa", vi:"vi", th:"th", id:"id", az:"az", tr:"tr" };
 const FLAG_SVG = {
   gb: '<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.5"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.5"/>',
   es: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
@@ -611,6 +615,7 @@ const FLAG_SVG = {
   th: '<rect width="30" height="20" fill="#A51931"/><rect y="4" width="30" height="12" fill="#F4F5F8"/><rect y="7" width="30" height="6" fill="#2D2A4A"/>',
   id: '<rect width="30" height="10" fill="#CE1126"/><rect y="10" width="30" height="10" fill="#fff"/>',
   az: '<rect width="30" height="7" fill="#0092D2"/><rect y="7" width="30" height="6" fill="#E4002B"/><rect y="13" width="30" height="7" fill="#00B73C"/><circle cx="11" cy="10" r="3" fill="#fff"/><circle cx="12" cy="10" r="2.5" fill="#E4002B"/>',
+  math: '<rect width="30" height="20" fill="#2E1A2E"/><text x="15" y="15" font-size="14" text-anchor="middle" fill="#F2E4F3" font-family="serif">∑</text>',
   tr: '<rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="4" fill="#fff"/><circle cx="12.3" cy="10" r="3.2" fill="#E30A17"/><path d="M19.5 10L17.3 11.4L18.1 8.9L16.1 7.4H18.6L19.5 5L20.4 7.4H22.9L20.9 8.9L21.7 11.4Z" fill="#fff"/>'
 };
 function flagImg(code) {
@@ -619,6 +624,7 @@ function flagImg(code) {
   return el;
 }
 function langTitle(L) {
+  if (L.target === "math") return h("span", { class: "lang-title" }, flagImg("math"), "Matematik");
   return h("span", { class: "lang-title" },
     flagImg(L.target), langOf(L.target).name, h("span", { class: "arrow", text: " → " }),
     flagImg(L.back), langOf(L.back).name);
@@ -641,6 +647,44 @@ function markText(box) {
 }
 
 /* ---------- kayıt ---------- */
+// Hazır matematik konusu: türevler ve trigonometri kartları
+const MATH_LANG = { id: "math-math", target: "math", back: "math" };
+const MATH_FOLDERS = [{ id: "m-tur", name: "Türevler", lang: "math-math" }, { id: "m-trig", name: "Trigonometri", lang: "math-math" }];
+const MATH_CARDS = [
+  ["(sin x)′", "cos x", "m-tur"],
+  ["(cos x)′", "−sin x", "m-tur"],
+  ["(tan x)′", "sec² x", "m-tur"],
+  ["(cot x)′", "−csc² x", "m-tur"],
+  ["(sec x)′", "sec x · tan x", "m-tur"],
+  ["(csc x)′", "−csc x · cot x", "m-tur"],
+  ["(eˣ)′", "eˣ", "m-tur"],
+  ["(aˣ)′", "aˣ · ln a", "m-tur"],
+  ["(ln x)′", "1 / x", "m-tur"],
+  ["(log_a x)′", "1 / (x · ln a)", "m-tur"],
+  ["(arcsin x)′", "1 / √(1 − x²)", "m-tur"],
+  ["(arccos x)′", "−1 / √(1 − x²)", "m-tur"],
+  ["(arctan x)′", "1 / (1 + x²)", "m-tur"],
+  ["(arcsec x)′", "1 / (|x| · √(x² − 1))", "m-tur"],
+  ["(f · g)′", "f′ · g + f · g′", "m-tur"],
+  ["sin x", "cos (90° − x)", "m-trig"],
+  ["cos x", "sin (90° − x)", "m-trig"],
+  ["tan x", "sin x / cos x", "m-trig"],
+  ["cot x", "cos x / sin x", "m-trig"],
+  ["sin² x + cos² x", "1", "m-trig"],
+  ["1 + tan² x", "sec² x", "m-trig"],
+  ["1 + cot² x", "csc² x", "m-trig"],
+  ["sin 2x", "2 sin x · cos x", "m-trig"],
+  ["cos 2x", "cos² x − sin² x", "m-trig"]
+];
+// Matematik konusu yoksa ekler, varsa dokunmaz. Eklediyse true döner.
+function ensureMath(d) {
+  if (d.langs.some(l => l.id === MATH_LANG.id)) return false;
+  d.langs.push({ ...MATH_LANG });
+  d.folders.push(...MATH_FOLDERS.map(f => ({ ...f })));
+  MATH_CARDS.forEach(([front, back, folderId], i) =>
+    d.words.push({ id: "m" + i, lang: MATH_LANG.id, front, back, folderId, box: 0 }));
+  return true;
+}
 function guestData(theme) {
   // Misafir verisi: 25 kelime, her seviyede 5. 20'si "Renkler" ve "Zarflar" klasörlerinde, 5'i klasörsüz.
   const colors = [["red","kırmızı"],["blue","mavi"],["green","yeşil"],["yellow","sarı"],["black","siyah"],["white","beyaz"],["orange","turuncu"],["purple","mor"],["brown","kahverengi"],["pink","pembe"]];
@@ -651,15 +695,18 @@ function guestData(theme) {
     ...adverbs.map(([en, tr]) => ({ en, tr, folderId: "f-zarf" })),
     ...loose.map(([en, tr]) => ({ en, tr, folderId: null }))
   ];
-  return {
+  const d = {
     langs: [{ id: "en-tr", target: "en", back: "tr" }],
     active: "en-tr",
     folders: [{ id: "f-renk", name: "Renkler", lang: "en-tr" }, { id: "f-zarf", name: "Zarflar", lang: "en-tr" }],
-    words: all.map((w, i) => ({ id: "g" + i, lang: "en-tr", front: w.en, back: w.tr, folderId: w.folderId, box: Math.floor(i / 5) })),
+    words: all.map((w, i) => ({ id: "g" + i, lang: "en-tr", front: w.en, back: w.tr, folderId: w.folderId, box: Math.min(3, Math.floor(i * 4 / 25)) })),
     theme: theme || "bordo",
     mark: "roman",
+    boxV2: true,
     updatedAt: 0
   };
+  ensureMath(d);
+  return d;
 }
 function load() {
   // Tarayıcıda veri tutulmaz: eski sürümden kalan kayıt silinir
@@ -717,6 +764,13 @@ window.cloudRemote = function (payload, at, first) {
 function adoptRemote(payload) {
   try {
     data = Object.assign(data, JSON.parse(payload));
+    const migrated = !data.boxV2;
+    if (migrated) {
+      // Eski 5 seviyeli sistemden: her kart bir seviye aşağı alınır, en alt seviye 0 kalır
+      data.words.forEach(w => { w.box = Math.max(0, w.box - 1); });
+      data.boxV2 = true;
+    }
+    if (ensureMath(data) || migrated) save();
     applyTheme(data.theme, false);
     applyMark(data.mark || "roman", false);
     unsaved = false;
@@ -1022,9 +1076,19 @@ function toggleFlip(flip) {
   flip.classList.toggle("flipped", ui.flipped);
 }
 const MAX_DRAG = 120; // kart bu mesafeden fazla kaydırılamaz
-function paint(el, dx, ok, bad, noLeft = false) {
+function paint(el, dx, dy, ok, bad, noLeft = false, stay = null) {
+  const up = dy < 0 && -dy > Math.abs(dx);
+  if (up) {
+    // Yukarı sürükleme: kart parmakla birlikte yukarı gelir, "Bu seviyede kal" görünür
+    el.style.transform = `translateY(${Math.max(dy, -520)}px)`;
+    ok.style.opacity = 0;
+    bad.style.opacity = 0;
+    if (stay) stay.style.opacity = Math.min(1, -dy / 110);
+    return;
+  }
+  if (stay) stay.style.opacity = 0;
   dx = Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dx));
-  if (noLeft && dx < 0) dx = dx * 0.15; // sola kaydırılamayan kart hafifçe direnir
+  if (noLeft && dx < 0) dx = 0; // Seviye 1 kartı sola hiç hareket etmez
   el.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 20}deg)` : "";
   ok.style.opacity = Math.min(1, Math.max(0, dx / 110));
   bad.style.opacity = noLeft ? 0 : Math.min(1, Math.max(0, -dx / 110));
@@ -1041,7 +1105,7 @@ function flyOut(dir, el) {
   if (ov) ov.style.opacity = "1";
   setTimeout(() => { if (dir > 0) know(); else dontKnow(); }, 430);
 }
-// Kartı yukarı uçurur, aynı kart aşağıdan yeniden gelir. Seviye değişmez, kart ters dönmez.
+// Kartı yukarı uçurur, seviyesi değişmeden sıradaki karta geçilir.
 function flyUp(el) {
   if (ui.busy || !el) return;
   ui.busy = true;
@@ -1049,7 +1113,7 @@ function flyUp(el) {
   el.style.transition = "transform .4s cubic-bezier(.4,0,.6,1), opacity .4s";
   el.style.transform = `translateY(${-(innerHeight + 300)}px)`;
   el.style.opacity = "0";
-  setTimeout(() => { ui.enterAnim = true; ui.flipped = false; renderCard(); }, 420);
+  setTimeout(() => { ui.queue.splice(ui.qi, 1); afterQueue(); }, 420);
 }
 function renderCard() {
   ui.busy = false;
@@ -1072,9 +1136,8 @@ function renderCard() {
   let swipe;
   const stay = w.box === MAX_BOX;
   const upLabel = stay ? "Bu seviyede kal" : "Seviye yükselt";
-  const stayDown = w.box === 0;
-  const blockedDown = w.box === 1; // Seviye 1 kartı sola kaydırılamaz
-  const downLabel = stayDown ? "Bu seviyede kal" : "Seviye düşür";
+  const blockedDown = w.box === 0; // en alt seviyede sola kaydırılamaz
+  const downLabel = "Seviye düşür";
   const flip = h("div", { class: "flip" + (ui.flipped ? " flipped" : "") },
     h("div", { class: "face front" },
       h("div", { class: "tops" },
@@ -1089,12 +1152,13 @@ function renderCard() {
         h("span", { class: "lvl", text: BOXES[w.box].name })),
       h("div", { class: "word", text: w.back }),
       h("div", { class: "foot" },
-        h("button", { class: "act", text: stayDown ? downLabel : "↓ " + downLabel, disabled: blockedDown, onclick: e => { e.stopPropagation(); flyOut(-1, swipe); } }),
+        blockedDown ? null : h("button", { class: "act", text: "↓ " + downLabel, onclick: e => { e.stopPropagation(); flyOut(-1, swipe); } }),
         h("button", { class: "act", text: stay ? upLabel : "↑ " + upLabel, onclick: e => { e.stopPropagation(); flyOut(1, swipe); } }))));
   const ovUp = h("div", { class: "overlay up" }, h("span", { class: "mark", text: markText(upBox) }), h("span", { class: "ov-txt", text: upLabel }));
   const ovDown = h("div", { class: "overlay down" }, h("span", { class: "mark", text: markText(downBox) }), h("span", { class: "ov-txt", text: downLabel }));
+  const ovStay = h("div", { class: "overlay stay" }, h("span", { class: "ov-txt", text: "Bu seviyede kal" }));
   swipe = h("div", { class: "swipe" + (enter ? " enter" : ""), "data-no-left": blockedDown ? "1" : "0" }, flip,
-    h("span", { class: "mark card-mark", text: markText(w.box) }), ovUp, ovDown);
+    h("span", { class: "mark card-mark", text: markText(w.box) }), ovUp, ovDown, ovStay);
 
   // Mouse ve dokunmatik için sürükleme (pointer events)
   const noLeft = blockedDown;
@@ -1110,7 +1174,7 @@ function renderCard() {
     d.dx = e.clientX - d.x0;
     d.dy = e.clientY - d.y0;
     if (Math.abs(d.dx) > 6 || Math.abs(d.dy) > 6) d.moved = true;
-    paint(swipe, d.dx, ovUp, ovDown, noLeft);
+    paint(swipe, d.dx, d.dy, ovUp, ovDown, noLeft, ovStay);
   });
   const endDrag = e => {
     if (!d || e.pointerId !== d.id) return;
@@ -1120,7 +1184,7 @@ function renderCard() {
     const vertical = -dy > Math.abs(dx);
     if (e.type === "pointerup" && vertical && dy < -110) flyUp(swipe);
     else if (e.type === "pointerup" && !vertical && Math.abs(dx) > 110 && !(dx < 0 && noLeft)) flyOut(dx > 0 ? 1 : -1, swipe);
-    else paint(swipe, 0, ovUp, ovDown, noLeft);
+    else paint(swipe, 0, 0, ovUp, ovDown, noLeft, ovStay);
   };
   swipe.addEventListener("pointerup", endDrag);
   swipe.addEventListener("pointercancel", endDrag);
