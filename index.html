@@ -456,7 +456,9 @@ dialog input:focus,dialog select:focus{border-color:var(--accent);box-shadow:0 0
   <ul>
     <li>Kartı sağa kaydır ya da <b>→</b> tuşuna bas: <b>seviye yükselt</b>, kelime bir üst seviyeye çıkar.</li>
     <li>Kartı sola kaydır ya da <b>←</b> tuşuna bas: <b>seviye düşür</b>, kelime bir alt seviyeye iner.</li>
-    <li>Kartı çevirmek için karta dokun ya da <b>↑</b> / <b>Boşluk</b> tuşuna bas.</li>
+    <li>Kartı çevirmek için karta dokun ya da <b>Boşluk</b> tuşuna bas.</li>
+    <li>Kartı yukarı kaydırırsan ya da <b>↑</b> tuşuna basarsan kart yukarı uçar ve aynı kart yeniden gelir. Seviye değişmez.</li>
+    <li>Seviye 1'deki kartlar sola kaydırılamaz.</li>
   </ul>
   <div class="help-h">Seviyeler</div>
   <ul>
@@ -1020,15 +1022,17 @@ function toggleFlip(flip) {
   flip.classList.toggle("flipped", ui.flipped);
 }
 const MAX_DRAG = 120; // kart bu mesafeden fazla kaydırılamaz
-function paint(el, dx, ok, bad) {
+function paint(el, dx, ok, bad, noLeft = false) {
   dx = Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dx));
+  if (noLeft && dx < 0) dx = dx * 0.15; // sola kaydırılamayan kart hafifçe direnir
   el.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 20}deg)` : "";
   ok.style.opacity = Math.min(1, Math.max(0, dx / 110));
-  bad.style.opacity = Math.min(1, Math.max(0, -dx / 110));
+  bad.style.opacity = noLeft ? 0 : Math.min(1, Math.max(0, -dx / 110));
 }
 // Kartı sağa (1: yükselt) veya sola (-1: düşür) uçurur
 function flyOut(dir, el) {
   if (ui.busy || !el) return;
+  if (dir < 0 && el.dataset.noLeft === "1") return;
   ui.busy = true;
   el.classList.remove("dragging");
   el.style.transition = "transform .45s cubic-bezier(.4,0,.6,1)";
@@ -1036,6 +1040,16 @@ function flyOut(dir, el) {
   const ov = el.querySelector(dir > 0 ? ".overlay.up" : ".overlay.down");
   if (ov) ov.style.opacity = "1";
   setTimeout(() => { if (dir > 0) know(); else dontKnow(); }, 430);
+}
+// Kartı yukarı uçurur, aynı kart aşağıdan yeniden gelir. Seviye değişmez, kart ters dönmez.
+function flyUp(el) {
+  if (ui.busy || !el) return;
+  ui.busy = true;
+  el.classList.remove("dragging");
+  el.style.transition = "transform .4s cubic-bezier(.4,0,.6,1), opacity .4s";
+  el.style.transform = `translateY(${-(innerHeight + 300)}px)`;
+  el.style.opacity = "0";
+  setTimeout(() => { ui.enterAnim = true; ui.flipped = false; renderCard(); }, 420);
 }
 function renderCard() {
   ui.busy = false;
@@ -1059,6 +1073,7 @@ function renderCard() {
   const stay = w.box === MAX_BOX;
   const upLabel = stay ? "Bu seviyede kal" : "Seviye yükselt";
   const stayDown = w.box === 0;
+  const blockedDown = w.box === 1; // Seviye 1 kartı sola kaydırılamaz
   const downLabel = stayDown ? "Bu seviyede kal" : "Seviye düşür";
   const flip = h("div", { class: "flip" + (ui.flipped ? " flipped" : "") },
     h("div", { class: "face front" },
@@ -1074,34 +1089,38 @@ function renderCard() {
         h("span", { class: "lvl", text: BOXES[w.box].name })),
       h("div", { class: "word", text: w.back }),
       h("div", { class: "foot" },
-        h("button", { class: "act", text: stayDown ? downLabel : "↓ " + downLabel, onclick: e => { e.stopPropagation(); flyOut(-1, swipe); } }),
+        h("button", { class: "act", text: stayDown ? downLabel : "↓ " + downLabel, disabled: blockedDown, onclick: e => { e.stopPropagation(); flyOut(-1, swipe); } }),
         h("button", { class: "act", text: stay ? upLabel : "↑ " + upLabel, onclick: e => { e.stopPropagation(); flyOut(1, swipe); } }))));
   const ovUp = h("div", { class: "overlay up" }, h("span", { class: "mark", text: markText(upBox) }), h("span", { class: "ov-txt", text: upLabel }));
   const ovDown = h("div", { class: "overlay down" }, h("span", { class: "mark", text: markText(downBox) }), h("span", { class: "ov-txt", text: downLabel }));
-  swipe = h("div", { class: "swipe" + (enter ? " enter" : "") }, flip,
+  swipe = h("div", { class: "swipe" + (enter ? " enter" : ""), "data-no-left": blockedDown ? "1" : "0" }, flip,
     h("span", { class: "mark card-mark", text: markText(w.box) }), ovUp, ovDown);
 
   // Mouse ve dokunmatik için sürükleme (pointer events)
+  const noLeft = blockedDown;
   let d = null;
   swipe.addEventListener("pointerdown", e => {
     if (ui.busy || e.button > 0 || e.target.closest("button")) return;
-    d = { id: e.pointerId, x0: e.clientX, dx: 0, moved: false };
+    d = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, moved: false };
     swipe.setPointerCapture(e.pointerId);
     swipe.classList.add("dragging");
   });
   swipe.addEventListener("pointermove", e => {
     if (!d || e.pointerId !== d.id) return;
     d.dx = e.clientX - d.x0;
-    if (Math.abs(d.dx) > 6) d.moved = true;
-    paint(swipe, d.dx, ovUp, ovDown);
+    d.dy = e.clientY - d.y0;
+    if (Math.abs(d.dx) > 6 || Math.abs(d.dy) > 6) d.moved = true;
+    paint(swipe, d.dx, ovUp, ovDown, noLeft);
   });
   const endDrag = e => {
     if (!d || e.pointerId !== d.id) return;
-    const { dx, moved } = d; d = null;
+    const { dx, dy, moved } = d; d = null;
     swipe.classList.remove("dragging");
     if (!moved) { toggleFlip(flip); return; }
-    if (e.type === "pointerup" && Math.abs(dx) > 110) flyOut(dx > 0 ? 1 : -1, swipe);
-    else paint(swipe, 0, ovUp, ovDown);
+    const vertical = -dy > Math.abs(dx);
+    if (e.type === "pointerup" && vertical && dy < -110) flyUp(swipe);
+    else if (e.type === "pointerup" && !vertical && Math.abs(dx) > 110 && !(dx < 0 && noLeft)) flyOut(dx > 0 ? 1 : -1, swipe);
+    else paint(swipe, 0, ovUp, ovDown, noLeft);
   };
   swipe.addEventListener("pointerup", endDrag);
   swipe.addEventListener("pointercancel", endDrag);
@@ -1113,7 +1132,7 @@ function renderCard() {
     h("div", { class: "stage" }, swipe),
     h("div", { class: "keys" },
       "Kaydır, veya ", h("kbd", { text: "←" }), " düşür · ", h("kbd", { text: "→" }), " yükselt · ",
-      h("kbd", { text: "↑" }), " / ", h("kbd", { text: "Boşluk" }), " çevir")
+      h("kbd", { text: "↑" }), " yukarı · ", h("kbd", { text: "Boşluk" }), " çevir")
   ));
 }
 
@@ -1156,7 +1175,7 @@ function openWordDlg(w) {
   wordForm.back.value = w ? w.back : "";
   document.getElementById("wordFolder").replaceChildren(
     h("option", { value: "", text: "Yeni" }),
-    foldersOfActive().map(f => h("option", { value: f.id, text: f.name })));
+    ...foldersOfActive().map(f => h("option", { value: f.id, text: f.name })));
   wordForm.folder.value = w ? (w.folderId || "") : (ui.section === "folder" ? ui.folderId : "");
   setSide(false);
   wordDlg.showModal();
@@ -1296,7 +1315,8 @@ document.addEventListener("keydown", e => {
   const el = document.querySelector(".swipe");
   if (e.key === "ArrowRight") { e.preventDefault(); flyOut(1, el); }
   else if (e.key === "ArrowLeft") { e.preventDefault(); flyOut(-1, el); }
-  else if (e.key === "ArrowUp" || e.key === " ") {
+  else if (e.key === "ArrowUp") { e.preventDefault(); flyUp(el); }
+  else if (e.key === " ") {
     e.preventDefault();
     if (el) toggleFlip(el.querySelector(".flip"));
   }
